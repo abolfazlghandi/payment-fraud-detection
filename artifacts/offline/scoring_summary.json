@@ -1,0 +1,374 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-30T07:34:47.111987+00:00",
+    "script": "scripts/03_offline_scoring.py",
+    "input_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\data\\raw\\Snapp_Fraud_Risk_team_Task.csv",
+    "sha256": "36fd9b74206210ab74cefb71a762d5e16a9e7754428b092cc920e71180bbb530",
+    "config_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\configs\\config.yaml",
+    "calibration_status": "calibrated_from_eda_and_step02b",
+    "python_version": "3.12.16"
+  },
+  "policy": {
+    "decision_threshold": 60.0,
+    "medium_threshold": 30.0,
+    "signal_weights": {
+      "S1_MAX_CAP_SPIKE": 70.0,
+      "S2_EXACT_REPEAT_USER_AMOUNT": 65.0,
+      "S3_MICRO_SPIKE_AMOUNT": 60.0,
+      "S4_CARD_TEST_FOLLOWUP_24H": 35.0,
+      "S5_EXTREME_HIGH_TAIL": 25.0,
+      "S6_BURST_VELOCITY_SWITCH": 20.0,
+      "S7_HIGH_RISK_CATEGORY_MODIFIER": 5.0
+    },
+    "excluded_features": [
+      "local_hour",
+      "currency",
+      "ip_address",
+      "timestamp_microsecond",
+      "transaction_id_order"
+    ],
+    "offline_only_columns_unused_in_scoring": [
+      "offline_cat_amount_pct_rank",
+      "offline_cat_robust_z_raw",
+      "offline_user_total_tx_count",
+      "offline_device_total_tx_count",
+      "offline_ud_component_size",
+      "offline_user_has_low_and_high_spike"
+    ]
+  },
+  "overall": {
+    "total_transactions": 5000,
+    "flagged_count": 46,
+    "flagged_rate_pct": 0.92,
+    "unflagged_count": 4954,
+    "risk_tier_counts": {
+      "LOW": 4937,
+      "HIGH": 46,
+      "MEDIUM": 17
+    },
+    "total_flagged_amount": 15030.54,
+    "total_amount": 496354.18
+  },
+  "risk_score_distribution": {
+    "count": 5000,
+    "mean": 0.949,
+    "std": 8.658487,
+    "min": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p98": 0.0,
+    "p99": 30.0,
+    "p99_5": 100.0,
+    "max": 100.0,
+    "nonzero_count": 75,
+    "nonzero_pct": 1.5,
+    "value_counts": {
+      "0.0": 4925,
+      "20.0": 5,
+      "25.0": 7,
+      "30.0": 17,
+      "60.0": 16,
+      "100.0": 30
+    }
+  },
+  "raw_score_distribution": {
+    "count": 5000,
+    "mean": 1.038,
+    "std": 9.744822,
+    "min": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 0.0,
+    "p95": 0.0,
+    "p98": 0.0,
+    "p99": 30.0,
+    "p99_5": 100.0,
+    "max": 135.0,
+    "nonzero_count": 75,
+    "nonzero_pct": 1.5,
+    "value_counts": {
+      "0.0": 4925,
+      "20.0": 5,
+      "25.0": 7,
+      "30.0": 17,
+      "60.0": 16,
+      "100.0": 13,
+      "125.0": 15,
+      "135.0": 2
+    }
+  },
+  "overlap_statistics": {
+    "per_pattern": {
+      "S1_MAX_CAP_SPIKE": {
+        "triggered_count": 15,
+        "triggered_rate_pct": 0.3,
+        "flagged_count": 15,
+        "share_of_flagged_pct": 32.608696
+      },
+      "S2_EXACT_REPEAT_USER_AMOUNT": {
+        "triggered_count": 15,
+        "triggered_rate_pct": 0.3,
+        "flagged_count": 15,
+        "share_of_flagged_pct": 32.608696
+      },
+      "S3_MICRO_SPIKE_AMOUNT": {
+        "triggered_count": 31,
+        "triggered_rate_pct": 0.62,
+        "flagged_count": 31,
+        "share_of_flagged_pct": 67.391304
+      },
+      "S4_CARD_TEST_FOLLOWUP_24H": {
+        "triggered_count": 2,
+        "triggered_rate_pct": 0.04,
+        "flagged_count": 2,
+        "share_of_flagged_pct": 4.347826
+      },
+      "S5_EXTREME_HIGH_TAIL": {
+        "triggered_count": 39,
+        "triggered_rate_pct": 0.78,
+        "flagged_count": 15,
+        "share_of_flagged_pct": 32.608696
+      },
+      "S6_BURST_VELOCITY_SWITCH": {
+        "triggered_count": 5,
+        "triggered_rate_pct": 0.1,
+        "flagged_count": 0,
+        "share_of_flagged_pct": 0.0
+      },
+      "S7_HIGH_RISK_CATEGORY_MODIFIER": {
+        "triggered_count": 32,
+        "triggered_rate_pct": 0.64,
+        "flagged_count": 15,
+        "share_of_flagged_pct": 32.608696
+      }
+    },
+    "flag_count_distribution_all": {
+      "0": 4925,
+      "1": 28,
+      "2": 32,
+      "3+": 15
+    },
+    "flag_count_distribution_flagged": {
+      "1": 16,
+      "2": 15,
+      "3+": 15
+    },
+    "pairwise_cooccurrence": {
+      "S1_MAX_CAP_SPIKE": {
+        "S1_MAX_CAP_SPIKE": 15,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 0,
+        "S3_MICRO_SPIKE_AMOUNT": 0,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 15,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 15
+      },
+      "S2_EXACT_REPEAT_USER_AMOUNT": {
+        "S1_MAX_CAP_SPIKE": 0,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 15,
+        "S3_MICRO_SPIKE_AMOUNT": 15,
+        "S4_CARD_TEST_FOLLOWUP_24H": 0,
+        "S5_EXTREME_HIGH_TAIL": 0,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 0
+      },
+      "S3_MICRO_SPIKE_AMOUNT": {
+        "S1_MAX_CAP_SPIKE": 0,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 15,
+        "S3_MICRO_SPIKE_AMOUNT": 31,
+        "S4_CARD_TEST_FOLLOWUP_24H": 0,
+        "S5_EXTREME_HIGH_TAIL": 0,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 0
+      },
+      "S4_CARD_TEST_FOLLOWUP_24H": {
+        "S1_MAX_CAP_SPIKE": 2,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 0,
+        "S3_MICRO_SPIKE_AMOUNT": 0,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 2,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 2
+      },
+      "S5_EXTREME_HIGH_TAIL": {
+        "S1_MAX_CAP_SPIKE": 15,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 0,
+        "S3_MICRO_SPIKE_AMOUNT": 0,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 39,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 32
+      },
+      "S6_BURST_VELOCITY_SWITCH": {
+        "S1_MAX_CAP_SPIKE": 0,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 0,
+        "S3_MICRO_SPIKE_AMOUNT": 0,
+        "S4_CARD_TEST_FOLLOWUP_24H": 0,
+        "S5_EXTREME_HIGH_TAIL": 0,
+        "S6_BURST_VELOCITY_SWITCH": 5,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 0
+      },
+      "S7_HIGH_RISK_CATEGORY_MODIFIER": {
+        "S1_MAX_CAP_SPIKE": 15,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 0,
+        "S3_MICRO_SPIKE_AMOUNT": 0,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 32,
+        "S6_BURST_VELOCITY_SWITCH": 0,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 32
+      }
+    },
+    "exact_combinations_all": {
+      "<NONE>": 4925,
+      "S5_EXTREME_HIGH_TAIL|S7_HIGH_RISK_CATEGORY_MODIFIER": 17,
+      "S3_MICRO_SPIKE_AMOUNT": 16,
+      "S2_EXACT_REPEAT_USER_AMOUNT|S3_MICRO_SPIKE_AMOUNT": 15,
+      "S1_MAX_CAP_SPIKE|S5_EXTREME_HIGH_TAIL|S7_HIGH_RISK_CATEGORY_MODIFIER": 13,
+      "S5_EXTREME_HIGH_TAIL": 7,
+      "S6_BURST_VELOCITY_SWITCH": 5,
+      "S1_MAX_CAP_SPIKE|S4_CARD_TEST_FOLLOWUP_24H|S5_EXTREME_HIGH_TAIL|S7_HIGH_RISK_CATEGORY_MODIFIER": 2
+    },
+    "exact_combinations_flagged": {
+      "S3_MICRO_SPIKE_AMOUNT": 16,
+      "S2_EXACT_REPEAT_USER_AMOUNT|S3_MICRO_SPIKE_AMOUNT": 15,
+      "S1_MAX_CAP_SPIKE|S5_EXTREME_HIGH_TAIL|S7_HIGH_RISK_CATEGORY_MODIFIER": 13,
+      "S1_MAX_CAP_SPIKE|S4_CARD_TEST_FOLLOWUP_24H|S5_EXTREME_HIGH_TAIL|S7_HIGH_RISK_CATEGORY_MODIFIER": 2
+    }
+  },
+  "spike_overlap_audit": {
+    "low_spike_amount": 0.99,
+    "high_spike_amount": 999.99,
+    "low_spike_row_count": 31,
+    "low_spike_unique_users": 16,
+    "low_spike_repeat_users_ge_2": 15,
+    "low_spike_singleton_users": 1,
+    "low_spike_singleton_tx_ids": [
+      "TX10905"
+    ],
+    "high_spike_row_count": 15,
+    "high_spike_unique_users": 15,
+    "overlap_any_low_and_high_users": 15,
+    "overlap_repeat_low_and_high_users": 15,
+    "high_after_second_low_count": 7,
+    "high_after_first_low_only_count": 4,
+    "high_before_any_low_count": 4,
+    "gap_from_last_prior_low_hours_median": 45.016667,
+    "overlapping_user_timelines": [
+      {
+        "user_id": "USER2098",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 0,
+        "first_high_timestamp_utc": "2025-08-05T18:25:12.367162+00:00",
+        "gap_from_last_prior_low_hours": null
+      },
+      {
+        "user_id": "USER3048",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-09T09:57:12.373676+00:00",
+        "gap_from_last_prior_low_hours": 27.81667
+      },
+      {
+        "user_id": "USER3555",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 1,
+        "first_high_timestamp_utc": "2025-08-10T00:21:12.368889+00:00",
+        "gap_from_last_prior_low_hours": 80.633334
+      },
+      {
+        "user_id": "USER3866",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-11T05:48:12.371255+00:00",
+        "gap_from_last_prior_low_hours": 1.683336
+      },
+      {
+        "user_id": "USER4744",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 0,
+        "first_high_timestamp_utc": "2025-08-05T13:28:12.372576+00:00",
+        "gap_from_last_prior_low_hours": null
+      },
+      {
+        "user_id": "USER5225",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-11T05:15:12.364270+00:00",
+        "gap_from_last_prior_low_hours": 99.633334
+      },
+      {
+        "user_id": "USER6951",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 0,
+        "first_high_timestamp_utc": "2025-08-05T07:02:12.369667+00:00",
+        "gap_from_last_prior_low_hours": null
+      },
+      {
+        "user_id": "USER7748",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 1,
+        "first_high_timestamp_utc": "2025-08-07T04:43:12.373110+00:00",
+        "gap_from_last_prior_low_hours": 43.216669
+      },
+      {
+        "user_id": "USER8002",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 0,
+        "first_high_timestamp_utc": "2025-08-05T11:14:12.369990+00:00",
+        "gap_from_last_prior_low_hours": null
+      },
+      {
+        "user_id": "USER8099",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-11T12:13:12.364656+00:00",
+        "gap_from_last_prior_low_hours": 48.35
+      },
+      {
+        "user_id": "USER8186",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-10T15:16:12.367951+00:00",
+        "gap_from_last_prior_low_hours": 55.100002
+      },
+      {
+        "user_id": "USER8266",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-10T00:30:12.362754+00:00",
+        "gap_from_last_prior_low_hours": 6.933334
+      },
+      {
+        "user_id": "USER8531",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 2,
+        "first_high_timestamp_utc": "2025-08-11T17:46:12.372582+00:00",
+        "gap_from_last_prior_low_hours": 66.383334
+      },
+      {
+        "user_id": "USER8927",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 1,
+        "first_high_timestamp_utc": "2025-08-07T06:08:12.368095+00:00",
+        "gap_from_last_prior_low_hours": 45.016667
+      },
+      {
+        "user_id": "USER9411",
+        "low_spike_count": 2,
+        "low_spikes_before_high": 1,
+        "first_high_timestamp_utc": "2025-08-08T12:16:12.373143+00:00",
+        "gap_from_last_prior_low_hours": 39.083334
+      }
+    ]
+  },
+  "case_studies_extracted": 8,
+  "invariants": {
+    "row_count_matches_input": true,
+    "unique_ids_match_input_order": true,
+    "out_of_order_events_during_causal_pass": 0
+  }
+}

@@ -1,5 +1,5 @@
 project:
-  name: "snapp-fraud-risk"
+  name: "payment-fraud-detection"
   seed: 42
   timezone: "UTC"
   log_level: "INFO"
@@ -10,13 +10,14 @@ paths:
   artifacts_dir: "artifacts"
   eda_dir: "artifacts/eda"
   hypotheses_dir: "artifacts/hypotheses"
+  offline_dir: "artifacts/offline"
   decisions_dir: "artifacts/decisions"
   examples_dir: "artifacts/examples"
   figures_dir: "artifacts/figures"
   benchmarks_dir: "artifacts/benchmarks"
   report_dir: "report"
-  batch_decisions_file: "artifacts/decisions/decisions.csv"
-  batch_audit_file: "artifacts/decisions/decisions_detailed.csv"
+  batch_decisions_file: "artifacts/offline/decisions_offline.csv"
+  batch_audit_file: "artifacts/offline/scored_transactions.csv"
 
 schema:
   expected_columns:
@@ -75,7 +76,7 @@ eda:
     - 3
     - 4
     - 5
-  figure_dpi: 150
+  figure_dpi: 300
   figure_format: "png"
 
 statistics:
@@ -86,45 +87,100 @@ statistics:
   min_group_size: 10
 
 time_windows:
-  short_seconds: 300
+  short_seconds: 600
   medium_seconds: 3600
-  long_seconds: 86400
+  day_seconds: 86400
+  long_seconds: 604800
 
-# Provisional placeholders only. Every numeric threshold and weight below must be
-# revised strictly after reviewing empirical EDA and hypothesis-testing artifacts.
+# Retained for backward compatibility with Steps 01-02b scripts.
 thresholds:
-  calibration_status: "provisional_uncalibrated"
+  calibration_status: "calibrated_from_eda_and_step02b"
   amount_robust_zscore: 3.5
   amount_high_quantile: 0.99
   small_amount_max: 5.0
-  user_tx_count_short: 3
-  user_tx_count_medium: 6
+  user_tx_count_short: 2
+  user_tx_count_medium: 3
   user_distinct_countries_medium: 2
   user_distinct_countries_long: 3
   device_distinct_users_long: 3
   ip_distinct_users_long: 4
   ip_tx_count_medium: 10
-  decision_score_threshold: 2.0
+  decision_score_threshold: 60.0
   signal_weights:
-    high_amount: 1.0
-    small_amount_probe: 1.0
-    user_velocity_short: 1.0
-    user_velocity_medium: 1.0
-    multi_country_user: 1.0
-    shared_device: 1.0
-    shared_ip: 1.0
-    ip_velocity_medium: 1.0
+    high_amount: 25.0
+    small_amount_probe: 60.0
+    user_velocity_short: 20.0
+    user_velocity_medium: 0.0
+    multi_country_user: 0.0
+    shared_device: 0.0
+    shared_ip: 0.0
+    ip_velocity_medium: 0.0
+
+# Calibrated offline/online-aligned risk scoring policy (0-100 scale).
+# Parameters are anchored to verified Step 01, Step 02, and Step 02b artifacts.
+scoring:
+  calibration_status: "calibrated_from_eda_and_step02b"
+  score_min: 0.0
+  score_max: 100.0
+  decision_threshold: 60.0
+  medium_threshold: 30.0
+  robust_exp_scale: 96.10
+  point_spike_low: 0.99
+  point_spike_high: 999.99
+  spike_tolerance: 0.0001
+  micro_amount_max: 1.0
+  extreme_tail_amount: 500.0
+  card_test_followup_min_amount: 500.0
+  card_test_window_seconds: 86400
+  repeat_user_amount_window_seconds: 604800
+  burst_velocity_seconds: 600
+  burst_velocity_tolerance_seconds: 5.0
+  high_risk_categories:
+    - "digital_goods"
+    - "electronics"
+    - "jewelry"
+  excluded_features:
+    - "local_hour"
+    - "currency"
+    - "ip_address"
+    - "timestamp_microsecond"
+    - "transaction_id_order"
+  signal_weights:
+    S1_MAX_CAP_SPIKE: 70.0
+    S2_EXACT_REPEAT_USER_AMOUNT: 65.0
+    S3_MICRO_SPIKE_AMOUNT: 60.0
+    S4_CARD_TEST_FOLLOWUP_24H: 35.0
+    S5_EXTREME_HIGH_TAIL: 25.0
+    S6_BURST_VELOCITY_SWITCH: 20.0
+    S7_HIGH_RISK_CATEGORY_MODIFIER: 5.0
+  sensitivity_thresholds:
+    - 0.0
+    - 10.0
+    - 20.0
+    - 25.0
+    - 30.0
+    - 35.0
+    - 40.0
+    - 50.0
+    - 55.0
+    - 60.0
+    - 65.0
+    - 70.0
+    - 80.0
+    - 90.0
+    - 95.0
+    - 100.0
+  case_study_target_pairs: 8
 
 graph:
   enabled: true
   entity_columns:
     - "user_id"
     - "device_id"
-    - "ip_address"
   min_component_size: 3
 
 streaming:
-  state_ttl_seconds: 86400
+  state_ttl_seconds: 604800
   cleanup_interval_events: 10000
   max_entities_per_index: 500000
   max_events_per_entity_window: 200
