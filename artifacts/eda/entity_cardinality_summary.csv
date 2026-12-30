@@ -1,0 +1,8 @@
+metric,entity_column,target_column,num_entities,mean,std,min,p50,p95,p99,max,entities_gt_1_count,entities_gt_1_pct
+tx_per_user,user_id,<row_count>,3809,1.312680,0.578546,1,1.000000,2.000000,3.000000,6,990,25.991074
+tx_per_device,device_id,<row_count>,3774,1.324854,0.598551,1,1.000000,2.000000,3.000000,6,1008,26.709062
+tx_per_ip,ip_address,<row_count>,4999,1.000200,0.014144,1,1.000000,1.000000,1.000000,2,1,0.020004
+unique_users_per_device,device_id,user_id,3774,1.324854,0.598551,1,1.000000,2.000000,3.000000,6,1008,26.709062
+unique_devices_per_user,user_id,device_id,3809,1.312680,0.578546,1,1.000000,2.000000,3.000000,6,990,25.991074
+unique_countries_per_user,user_id,country,3809,1.221843,0.466173,1,1.000000,2.000000,3.000000,5,763,20.031504
+unique_users_per_ip,ip_address,user_id,4999,1.000200,0.014144,1,1.000000,1.000000,1.000000,2,1,0.020004

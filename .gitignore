@@ -1,0 +1,96 @@
+# Python bytecode and packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.installed.cfg
+build/
+dist/
+develop-eggs/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+wheels/
+pip-wheel-metadata/
+
+# Virtual environments and uv cache (keep uv.lock tracked)
+.venv/
+venv/
+ENV/
+env/
+.uv-cache/
+.uv/
+
+# Testing, coverage, linting, and type checking
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+
+# Environment variables and logs
+.env
+.env.*
+*.log
+
+# IDEs and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Provided generator binaries
+bin/*.exe
+bin/*.out
+fraud_generator.exe
+fraud_generator.out
+
+# Intermediate data (keep directory placeholders)
+data/processed/*
+!data/processed/.gitkeep
+
+# Optional generated artifacts (un-ignore specific final deliverables if tracking in Git)
+artifacts/benchmarks/*
+!artifacts/benchmarks/.gitkeep
+
+# LaTeX and XeLaTeX temporary/auxiliary files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.glg
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+_minted*/
+report/build/*
+!report/build/.gitkeep
+!report/build/*.pdf

@@ -1,0 +1,137 @@
+project:
+  name: "snapp-fraud-risk"
+  seed: 42
+  timezone: "UTC"
+  log_level: "INFO"
+
+paths:
+  raw_data: "data/raw/Snapp_Fraud_Risk_team_Task.csv"
+  processed_dir: "data/processed"
+  artifacts_dir: "artifacts"
+  eda_dir: "artifacts/eda"
+  hypotheses_dir: "artifacts/hypotheses"
+  decisions_dir: "artifacts/decisions"
+  examples_dir: "artifacts/examples"
+  figures_dir: "artifacts/figures"
+  benchmarks_dir: "artifacts/benchmarks"
+  report_dir: "report"
+  batch_decisions_file: "artifacts/decisions/decisions.csv"
+  batch_audit_file: "artifacts/decisions/decisions_detailed.csv"
+
+schema:
+  expected_columns:
+    - "transaction_id"
+    - "user_id"
+    - "amount"
+    - "currency"
+    - "timestamp"
+    - "merchant_category"
+    - "country"
+    - "ip_address"
+    - "device_id"
+    - "local_hour"
+  id_column: "transaction_id"
+  user_column: "user_id"
+  amount_column: "amount"
+  currency_column: "currency"
+  timestamp_column: "timestamp"
+  merchant_category_column: "merchant_category"
+  country_column: "country"
+  ip_column: "ip_address"
+  device_column: "device_id"
+  local_hour_column: "local_hour"
+  categorical_columns:
+    - "currency"
+    - "merchant_category"
+    - "country"
+  output_columns:
+    - "transaction_id"
+    - "fraud_suspected"
+
+eda:
+  expected_row_count: 5000
+  top_k_categories: 15
+  quantiles:
+    - 0.01
+    - 0.05
+    - 0.25
+    - 0.50
+    - 0.75
+    - 0.90
+    - 0.95
+    - 0.99
+    - 0.999
+  group_by_columns:
+    - "currency"
+    - "country"
+    - "merchant_category"
+    - "local_hour"
+  local_hour_min: 0
+  local_hour_max: 23
+  night_hours:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  figure_dpi: 150
+  figure_format: "png"
+
+statistics:
+  alpha: 0.05
+  multiple_testing_correction: "fdr_bh"
+  confidence_level: 0.95
+  bootstrap_iterations: 1000
+  min_group_size: 10
+
+time_windows:
+  short_seconds: 300
+  medium_seconds: 3600
+  long_seconds: 86400
+
+# Provisional placeholders only. Every numeric threshold and weight below must be
+# revised strictly after reviewing empirical EDA and hypothesis-testing artifacts.
+thresholds:
+  calibration_status: "provisional_uncalibrated"
+  amount_robust_zscore: 3.5
+  amount_high_quantile: 0.99
+  small_amount_max: 5.0
+  user_tx_count_short: 3
+  user_tx_count_medium: 6
+  user_distinct_countries_medium: 2
+  user_distinct_countries_long: 3
+  device_distinct_users_long: 3
+  ip_distinct_users_long: 4
+  ip_tx_count_medium: 10
+  decision_score_threshold: 2.0
+  signal_weights:
+    high_amount: 1.0
+    small_amount_probe: 1.0
+    user_velocity_short: 1.0
+    user_velocity_medium: 1.0
+    multi_country_user: 1.0
+    shared_device: 1.0
+    shared_ip: 1.0
+    ip_velocity_medium: 1.0
+
+graph:
+  enabled: true
+  entity_columns:
+    - "user_id"
+    - "device_id"
+    - "ip_address"
+  min_component_size: 3
+
+streaming:
+  state_ttl_seconds: 86400
+  cleanup_interval_events: 10000
+  max_entities_per_index: 500000
+  max_events_per_entity_window: 200
+  out_of_order_tolerance_seconds: 300
+  flush_every_n: 1
+  metrics_interval_events: 10000
+  benchmark_defaults:
+    count: 100000
+    rate: 400
+    memory_sample_interval_seconds: 0.5

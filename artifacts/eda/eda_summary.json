@@ -1,0 +1,2661 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-29T19:20:15.130331+00:00",
+    "script": "scripts/01_eda_and_dq.py",
+    "input_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\data\\raw\\Snapp_Fraud_Risk_team_Task.csv",
+    "file_size_bytes": 457133,
+    "sha256": "36fd9b74206210ab74cefb71a762d5e16a9e7754428b092cc920e71180bbb530",
+    "config_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\configs\\config.yaml",
+    "python_version": "3.12.16",
+    "pandas_version": "2.3.3",
+    "numpy_version": "2.6.0",
+    "matplotlib_version": "3.11.2"
+  },
+  "data_quality": {
+    "shape": {
+      "rows": 5000,
+      "columns": 10,
+      "column_names": [
+        "transaction_id",
+        "user_id",
+        "amount",
+        "currency",
+        "timestamp",
+        "merchant_category",
+        "country",
+        "ip_address",
+        "device_id",
+        "local_hour"
+      ],
+      "expected_columns_match": true,
+      "column_order_exact": true,
+      "missing_columns": [],
+      "extra_columns": []
+    },
+    "dtypes": {
+      "inferred_from_csv_sample": {
+        "transaction_id": "object",
+        "user_id": "object",
+        "amount": "float64",
+        "currency": "object",
+        "timestamp": "object",
+        "merchant_category": "object",
+        "country": "object",
+        "ip_address": "object",
+        "device_id": "object",
+        "local_hour": "int64"
+      },
+      "typed_dataframe": {
+        "transaction_id": "object",
+        "user_id": "object",
+        "amount": "float64",
+        "currency": "object",
+        "timestamp": "datetime64[ns, UTC]",
+        "merchant_category": "object",
+        "country": "object",
+        "ip_address": "object",
+        "device_id": "object",
+        "local_hour": "Int64"
+      }
+    },
+    "missing_values": {
+      "total_missing_cells": 0,
+      "total_missing_pct": 0.0,
+      "rows_with_any_missing": 0,
+      "rows_with_any_missing_pct": 0.0,
+      "per_column": {
+        "transaction_id": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "user_id": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "amount": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "currency": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "timestamp": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "merchant_category": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "country": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "ip_address": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "device_id": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "local_hour": {
+          "count": 0,
+          "pct": 0.0
+        }
+      }
+    },
+    "duplicates": {
+      "duplicate_full_rows_extra": 0,
+      "duplicate_full_rows_total_involved": 0,
+      "duplicate_transaction_id_unique_keys": 0,
+      "duplicate_transaction_id_extra_rows": 0,
+      "duplicate_transaction_id_samples": []
+    },
+    "timestamp": {
+      "total_rows": 5000,
+      "valid_count": 5000,
+      "missing_count": 0,
+      "unparseable_count": 0,
+      "min_utc": "2025-08-04T19:50:12.361923+00:00",
+      "max_utc": "2025-08-11T18:28:12.368652+00:00",
+      "duration_seconds": 599880.006729,
+      "duration_hours": 166.633335,
+      "duration_days": 6.943056,
+      "is_monotonic_increasing_non_decreasing": false,
+      "is_strictly_increasing": false,
+      "out_of_order_adjacent_pairs": 2483,
+      "duplicate_timestamp_unique_keys": 0,
+      "duplicate_timestamp_extra_rows": 0,
+      "raw_has_fractional_seconds_count": 5000,
+      "raw_has_fractional_seconds_pct": 100.0,
+      "fractional_digit_length_distribution": {
+        "6": 5000
+      },
+      "parsed_nonzero_microsecond_count": 5000,
+      "parsed_nonzero_microsecond_pct": 100.0,
+      "sorted_inter_arrival_seconds": {
+        "count": 4999,
+        "mean": 120.000001,
+        "std": 120.382221,
+        "min": 3e-06,
+        "p01": 0.000346,
+        "p05": 0.001704,
+        "p25": 59.991382,
+        "p50": 60.008212,
+        "p75": 179.997694,
+        "iqr": 120.006312,
+        "p90": 299.992515,
+        "p95": 359.997158,
+        "p99": 539.998112,
+        "p99_9": 779.999626,
+        "max": 1079.991695,
+        "skewness": 1.778083
+      }
+    },
+    "amount": {
+      "missing_count": 0,
+      "unparseable_count": 0,
+      "non_finite_count": 0,
+      "valid_count": 5000,
+      "negative_count": 0,
+      "negative_pct": 0.0,
+      "zero_count": 0,
+      "zero_pct": 0.0,
+      "positive_count": 5000,
+      "positive_pct": 100.0,
+      "lt_1_count": 79,
+      "lt_1_pct": 1.58,
+      "lt_5_count": 253,
+      "lt_5_pct": 5.06,
+      "lte_5_count": 254,
+      "lte_5_pct": 5.08,
+      "lt_10_count": 505,
+      "lt_10_pct": 10.1,
+      "decimal_places_distribution": {
+        "1": 512,
+        "2": 4488
+      },
+      "summary_stats": {
+        "count": 5000,
+        "mean": 99.270836,
+        "std": 108.124916,
+        "min": 0.01,
+        "p01": 0.99,
+        "p05": 4.898,
+        "p25": 28.0775,
+        "p50": 66.405,
+        "p75": 134.1725,
+        "iqr": 106.095,
+        "p90": 231.449,
+        "p95": 295.429,
+        "p99": 454.2956,
+        "p99_9": 999.99,
+        "max": 999.99,
+        "skewness": 2.996178
+      }
+    },
+    "local_hour_vs_utc": {
+      "missing_count": 0,
+      "unparseable_count": 0,
+      "non_integer_count": 0,
+      "out_of_range_count": 0,
+      "min_observed": 0.0,
+      "max_observed": 23.0,
+      "comparable_rows": 5000,
+      "exact_match_count": 5000,
+      "exact_match_pct": 100.0,
+      "mismatch_count": 0,
+      "mismatch_pct": 0.0,
+      "diff_mod_24_counts": {
+        "0": 5000
+      },
+      "signed_offset_counts": {
+        "0": 5000
+      },
+      "by_country": {
+        "AU": {
+          "comparable_rows": 507,
+          "exact_match_count": 507,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 507
+          }
+        },
+        "CA": {
+          "comparable_rows": 690,
+          "exact_match_count": 690,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 690
+          }
+        },
+        "DE": {
+          "comparable_rows": 259,
+          "exact_match_count": 259,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 259
+          }
+        },
+        "JP": {
+          "comparable_rows": 522,
+          "exact_match_count": 522,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 522
+          }
+        },
+        "UK": {
+          "comparable_rows": 1001,
+          "exact_match_count": 1001,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 1001
+          }
+        },
+        "US": {
+          "comparable_rows": 2021,
+          "exact_match_count": 2021,
+          "mismatch_count": 0,
+          "mismatch_pct": 0.0,
+          "signed_offset_counts": {
+            "0": 2021
+          }
+        }
+      }
+    },
+    "ip_address": {
+      "missing_count": 0,
+      "non_null_count": 5000,
+      "valid_count": 5000,
+      "ipv4_count": 5000,
+      "ipv6_count": 0,
+      "invalid_count": 0,
+      "invalid_samples": [],
+      "unique_valid_ips": 4999,
+      "unique_ratio_pct": 99.98,
+      "repeated_ip_unique_keys": 1,
+      "repeated_ip_extra_rows": 1,
+      "ip_frequency_distribution": {
+        "1": 4998,
+        "2": 1
+      },
+      "top_repeated_ips": [
+        {
+          "ip_address": "137.11.229.1",
+          "count": 2,
+          "pct": 0.04
+        }
+      ],
+      "flags": {
+        "private_count": 361,
+        "loopback_count": 28,
+        "reserved_count": 309,
+        "multicast_count": 323
+      },
+      "ipv4_last_octet": {
+        "unique_count": 1,
+        "top_values": [
+          {
+            "last_octet": "1",
+            "count": 5000,
+            "pct": 100.0
+          }
+        ],
+        "full_counts_if_le_30": {
+          "1": 5000
+        }
+      },
+      "ipv4_prefix_16": {
+        "unique_count": 4805,
+        "shared_prefix_count": 192,
+        "top_prefixes": [
+          {
+            "prefix_16": "226.189.0.0/16",
+            "count": 3,
+            "pct": 0.06
+          },
+          {
+            "prefix_16": "7.79.0.0/16",
+            "count": 3,
+            "pct": 0.06
+          },
+          {
+            "prefix_16": "180.159.0.0/16",
+            "count": 3,
+            "pct": 0.06
+          },
+          {
+            "prefix_16": "73.77.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "187.201.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "100.16.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "14.23.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "156.122.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "3.108.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "166.39.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "31.36.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "157.113.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "182.188.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "137.152.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "253.155.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "233.48.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "152.131.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "82.227.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "106.150.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_16": "90.249.0.0/16",
+            "count": 2,
+            "pct": 0.04
+          }
+        ]
+      },
+      "ipv4_prefix_24": {
+        "unique_count": 4999,
+        "shared_prefix_count": 1,
+        "top_prefixes": [
+          {
+            "prefix_24": "137.11.229.0/24",
+            "count": 2,
+            "pct": 0.04
+          },
+          {
+            "prefix_24": "210.49.156.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "16.234.68.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "190.164.22.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "139.85.121.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "232.233.80.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "170.55.201.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "35.185.34.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "73.77.198.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "132.252.174.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "220.125.11.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "226.61.122.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "35.69.57.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "231.139.12.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "125.43.147.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "77.68.206.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "236.59.2.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "254.136.150.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "243.205.21.0/24",
+            "count": 1,
+            "pct": 0.02
+          },
+          {
+            "prefix_24": "213.220.225.0/24",
+            "count": 1,
+            "pct": 0.02
+          }
+        ]
+      }
+    },
+    "identifiers": {
+      "transaction_id": {
+        "missing_count": 0,
+        "non_null_count": 5000,
+        "unique_count": 5000,
+        "whitespace_padded_count": 0,
+        "length_distribution": {
+          "7": 5000
+        },
+        "top_structural_patterns": {
+          "TXDDDDD": 5000
+        },
+        "prefix_digits_match_count": 5000,
+        "prefix_digits_match_pct": 100.0,
+        "non_match_count": 0,
+        "non_match_samples": [],
+        "prefixes": {
+          "TX": 5000
+        },
+        "digit_length_distribution": {
+          "5": 5000
+        },
+        "numeric_range": {
+          "min": 10000,
+          "max": 14999,
+          "span": 5000,
+          "unique_count": 5000,
+          "id_space_density": 1.0,
+          "has_leading_zeros_count": 0
+        },
+        "sample_min_sorted_ids": [
+          "TX10000",
+          "TX10001",
+          "TX10002",
+          "TX10003",
+          "TX10004"
+        ],
+        "sample_max_sorted_ids": [
+          "TX14995",
+          "TX14996",
+          "TX14997",
+          "TX14998",
+          "TX14999"
+        ]
+      },
+      "user_id": {
+        "missing_count": 0,
+        "non_null_count": 5000,
+        "unique_count": 3809,
+        "whitespace_padded_count": 0,
+        "length_distribution": {
+          "8": 5000
+        },
+        "top_structural_patterns": {
+          "USERDDDD": 5000
+        },
+        "prefix_digits_match_count": 5000,
+        "prefix_digits_match_pct": 100.0,
+        "non_match_count": 0,
+        "non_match_samples": [],
+        "prefixes": {
+          "USER": 5000
+        },
+        "digit_length_distribution": {
+          "4": 5000
+        },
+        "numeric_range": {
+          "min": 1001,
+          "max": 9996,
+          "span": 8996,
+          "unique_count": 3809,
+          "id_space_density": 0.42341,
+          "has_leading_zeros_count": 0
+        },
+        "sample_min_sorted_ids": [
+          "USER1001",
+          "USER1002",
+          "USER1004",
+          "USER1005",
+          "USER1006"
+        ],
+        "sample_max_sorted_ids": [
+          "USER9987",
+          "USER9988",
+          "USER9989",
+          "USER9995",
+          "USER9996"
+        ]
+      },
+      "device_id": {
+        "missing_count": 0,
+        "non_null_count": 5000,
+        "unique_count": 3774,
+        "whitespace_padded_count": 0,
+        "length_distribution": {
+          "7": 5000
+        },
+        "top_structural_patterns": {
+          "DEVDDDD": 5000
+        },
+        "prefix_digits_match_count": 5000,
+        "prefix_digits_match_pct": 100.0,
+        "non_match_count": 0,
+        "non_match_samples": [],
+        "prefixes": {
+          "DEV": 5000
+        },
+        "digit_length_distribution": {
+          "4": 5000
+        },
+        "numeric_range": {
+          "min": 1000,
+          "max": 9998,
+          "span": 8999,
+          "unique_count": 3774,
+          "id_space_density": 0.41938,
+          "has_leading_zeros_count": 0
+        },
+        "sample_min_sorted_ids": [
+          "DEV1000",
+          "DEV1001",
+          "DEV1002",
+          "DEV1003",
+          "DEV1005"
+        ],
+        "sample_max_sorted_ids": [
+          "DEV9984",
+          "DEV9992",
+          "DEV9994",
+          "DEV9996",
+          "DEV9998"
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "categorical_distributions": {
+      "currency": [
+        {
+          "value": "USD",
+          "count": 5000,
+          "pct": 100.0
+        }
+      ],
+      "merchant_category": [
+        {
+          "value": "groceries",
+          "count": 1289,
+          "pct": 25.78
+        },
+        {
+          "value": "jewelry",
+          "count": 1279,
+          "pct": 25.58
+        },
+        {
+          "value": "digital_goods",
+          "count": 1225,
+          "pct": 24.5
+        },
+        {
+          "value": "electronics",
+          "count": 1207,
+          "pct": 24.14
+        }
+      ],
+      "country": [
+        {
+          "value": "US",
+          "count": 2021,
+          "pct": 40.42
+        },
+        {
+          "value": "UK",
+          "count": 1001,
+          "pct": 20.02
+        },
+        {
+          "value": "CA",
+          "count": 690,
+          "pct": 13.8
+        },
+        {
+          "value": "JP",
+          "count": 522,
+          "pct": 10.44
+        },
+        {
+          "value": "AU",
+          "count": 507,
+          "pct": 10.14
+        },
+        {
+          "value": "DE",
+          "count": 259,
+          "pct": 5.18
+        }
+      ]
+    },
+    "amount_by_merchant_category": [
+      {
+        "merchant_category": "groceries",
+        "count": 1289,
+        "share_pct": 25.78,
+        "mean": 97.40429,
+        "std": 94.569875,
+        "min": 0.01,
+        "q25": 28.49,
+        "median": 70.3,
+        "q75": 135.48,
+        "iqr": 106.99,
+        "p95": 286.69,
+        "p99": 420.3772,
+        "max": 654.37
+      },
+      {
+        "merchant_category": "jewelry",
+        "count": 1279,
+        "share_pct": 25.58,
+        "mean": 96.003542,
+        "std": 104.460578,
+        "min": 0.02,
+        "q25": 26.54,
+        "median": 64.33,
+        "q75": 134.725,
+        "iqr": 108.185,
+        "p95": 278.517,
+        "p99": 431.9066,
+        "max": 999.99
+      },
+      {
+        "merchant_category": "digital_goods",
+        "count": 1225,
+        "share_pct": 24.5,
+        "mean": 101.736637,
+        "std": 118.281861,
+        "min": 0.02,
+        "q25": 29.7,
+        "median": 65.52,
+        "q75": 130.89,
+        "iqr": 101.19,
+        "p95": 307.02,
+        "p99": 539.6736,
+        "max": 999.99
+      },
+      {
+        "merchant_category": "electronics",
+        "count": 1207,
+        "share_pct": 24.14,
+        "mean": 102.223811,
+        "std": 114.525324,
+        "min": 0.02,
+        "q25": 28.46,
+        "median": 65.97,
+        "q75": 135.795,
+        "iqr": 107.335,
+        "p95": 317.541,
+        "p99": 462.819,
+        "max": 999.99
+      }
+    ],
+    "amount_by_country": [
+      {
+        "country": "US",
+        "count": 2021,
+        "share_pct": 40.42,
+        "mean": 100.562712,
+        "std": 111.184662,
+        "min": 0.02,
+        "q25": 29.03,
+        "median": 64.77,
+        "q75": 134.15,
+        "iqr": 105.12,
+        "p95": 300.59,
+        "p99": 475.866,
+        "max": 999.99
+      },
+      {
+        "country": "UK",
+        "count": 1001,
+        "share_pct": 20.02,
+        "mean": 98.982188,
+        "std": 102.783848,
+        "min": 0.04,
+        "q25": 29.15,
+        "median": 68.67,
+        "q75": 136.81,
+        "iqr": 107.66,
+        "p95": 294.04,
+        "p99": 443.32,
+        "max": 999.99
+      },
+      {
+        "country": "CA",
+        "count": 690,
+        "share_pct": 13.8,
+        "mean": 96.918261,
+        "std": 111.546456,
+        "min": 0.08,
+        "q25": 23.855,
+        "median": 65.515,
+        "q75": 129.065,
+        "iqr": 105.21,
+        "p95": 287.831,
+        "p99": 539.0877,
+        "max": 999.99
+      },
+      {
+        "country": "JP",
+        "count": 522,
+        "share_pct": 10.44,
+        "mean": 95.862739,
+        "std": 108.180746,
+        "min": 0.02,
+        "q25": 24.42,
+        "median": 63.18,
+        "q75": 128.075,
+        "iqr": 103.655,
+        "p95": 284.9455,
+        "p99": 421.7926,
+        "max": 999.99
+      },
+      {
+        "country": "AU",
+        "count": 507,
+        "share_pct": 10.14,
+        "mean": 101.951026,
+        "std": 106.598251,
+        "min": 0.13,
+        "q25": 28.48,
+        "median": 70.25,
+        "q75": 137.6,
+        "iqr": 109.12,
+        "p95": 299.645,
+        "p99": 442.0856,
+        "max": 999.99
+      },
+      {
+        "country": "DE",
+        "count": 259,
+        "share_pct": 5.18,
+        "mean": 98.19556,
+        "std": 97.848273,
+        "min": 0.01,
+        "q25": 28.88,
+        "median": 68.83,
+        "q75": 140.1,
+        "iqr": 111.22,
+        "p95": 295.288,
+        "p99": 378.5068,
+        "max": 606.29
+      }
+    ],
+    "amount_by_utc_hour": [
+      {
+        "utc_hour": 0,
+        "count": 207,
+        "share_pct": 4.14,
+        "mean": 103.421884,
+        "std": 127.201235,
+        "min": 0.02,
+        "q25": 30.9,
+        "median": 66.2,
+        "q75": 126.705,
+        "iqr": 95.805,
+        "p95": 313.62,
+        "p99": 440.4248,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 1,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 89.700917,
+        "std": 86.184393,
+        "min": 0.01,
+        "q25": 28.2175,
+        "median": 61.43,
+        "q75": 125.79,
+        "iqr": 97.5725,
+        "p95": 282.408,
+        "p99": 339.2404,
+        "max": 425.86
+      },
+      {
+        "utc_hour": 2,
+        "count": 237,
+        "share_pct": 4.74,
+        "mean": 104.800591,
+        "std": 97.278532,
+        "min": 1.06,
+        "q25": 28.83,
+        "median": 75.95,
+        "q75": 145.18,
+        "iqr": 116.35,
+        "p95": 278.626,
+        "p99": 392.644,
+        "max": 658.37
+      },
+      {
+        "utc_hour": 3,
+        "count": 206,
+        "share_pct": 4.12,
+        "mean": 106.41568,
+        "std": 96.214411,
+        "min": 0.74,
+        "q25": 38.6825,
+        "median": 80.4,
+        "q75": 131.83,
+        "iqr": 93.1475,
+        "p95": 307.9125,
+        "p99": 427.0045,
+        "max": 493.81
+      },
+      {
+        "utc_hour": 4,
+        "count": 224,
+        "share_pct": 4.48,
+        "mean": 96.991875,
+        "std": 109.754011,
+        "min": 0.04,
+        "q25": 23.6575,
+        "median": 66.05,
+        "q75": 144.9925,
+        "iqr": 121.335,
+        "p95": 284.806,
+        "p99": 433.7283,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 5,
+        "count": 202,
+        "share_pct": 4.04,
+        "mean": 107.504505,
+        "std": 133.961696,
+        "min": 0.02,
+        "q25": 27.965,
+        "median": 68.335,
+        "q75": 138.9225,
+        "iqr": 110.9575,
+        "p95": 326.1985,
+        "p99": 605.6135,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 6,
+        "count": 198,
+        "share_pct": 3.96,
+        "mean": 83.213687,
+        "std": 100.178339,
+        "min": 0.84,
+        "q25": 22.4075,
+        "median": 56.005,
+        "q75": 107.94,
+        "iqr": 85.5325,
+        "p95": 239.706,
+        "p99": 370.6153,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 7,
+        "count": 195,
+        "share_pct": 3.9,
+        "mean": 102.63559,
+        "std": 120.405811,
+        "min": 0.71,
+        "q25": 24.655,
+        "median": 67.13,
+        "q75": 131.995,
+        "iqr": 107.34,
+        "p95": 328.95,
+        "p99": 485.0772,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 8,
+        "count": 226,
+        "share_pct": 4.52,
+        "mean": 92.028274,
+        "std": 88.952747,
+        "min": 0.13,
+        "q25": 24.715,
+        "median": 60.975,
+        "q75": 134.6375,
+        "iqr": 109.9225,
+        "p95": 275.54,
+        "p99": 395.9975,
+        "max": 437.16
+      },
+      {
+        "utc_hour": 9,
+        "count": 206,
+        "share_pct": 4.12,
+        "mean": 109.555825,
+        "std": 118.862535,
+        "min": 0.59,
+        "q25": 34.485,
+        "median": 71.22,
+        "q75": 162.7325,
+        "iqr": 128.2475,
+        "p95": 296.4975,
+        "p99": 429.2705,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 10,
+        "count": 212,
+        "share_pct": 4.24,
+        "mean": 93.372028,
+        "std": 87.591223,
+        "min": 0.54,
+        "q25": 30.7625,
+        "median": 67.08,
+        "q75": 128.8825,
+        "iqr": 98.12,
+        "p95": 272.304,
+        "p99": 368.1807,
+        "max": 498.55
+      },
+      {
+        "utc_hour": 11,
+        "count": 200,
+        "share_pct": 4.0,
+        "mean": 99.8825,
+        "std": 123.362133,
+        "min": 0.14,
+        "q25": 28.6375,
+        "median": 60.18,
+        "q75": 116.2825,
+        "iqr": 87.645,
+        "p95": 275.789,
+        "p99": 572.5102,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 12,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 103.345917,
+        "std": 131.447959,
+        "min": 0.09,
+        "q25": 29.5125,
+        "median": 64.405,
+        "q75": 123.5775,
+        "iqr": 94.065,
+        "p95": 307.7025,
+        "p99": 640.0051,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 13,
+        "count": 200,
+        "share_pct": 4.0,
+        "mean": 114.87395,
+        "std": 128.758674,
+        "min": 0.3,
+        "q25": 29.53,
+        "median": 77.575,
+        "q75": 151.5625,
+        "iqr": 122.0325,
+        "p95": 338.226,
+        "p99": 553.489,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 14,
+        "count": 202,
+        "share_pct": 4.04,
+        "mean": 97.695198,
+        "std": 99.385317,
+        "min": 0.81,
+        "q25": 26.7675,
+        "median": 66.04,
+        "q75": 134.325,
+        "iqr": 107.5575,
+        "p95": 316.096,
+        "p99": 416.9731,
+        "max": 542.71
+      },
+      {
+        "utc_hour": 15,
+        "count": 230,
+        "share_pct": 4.6,
+        "mean": 99.119696,
+        "std": 110.210743,
+        "min": 0.02,
+        "q25": 29.165,
+        "median": 65.93,
+        "q75": 135.285,
+        "iqr": 106.12,
+        "p95": 279.944,
+        "p99": 452.8766,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 16,
+        "count": 223,
+        "share_pct": 4.46,
+        "mean": 92.663991,
+        "std": 99.58233,
+        "min": 0.58,
+        "q25": 28.735,
+        "median": 63.82,
+        "q75": 118.68,
+        "iqr": 89.945,
+        "p95": 291.222,
+        "p99": 506.223,
+        "max": 596.11
+      },
+      {
+        "utc_hour": 17,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 94.346927,
+        "std": 104.311195,
+        "min": 0.08,
+        "q25": 20.75,
+        "median": 67.49,
+        "q75": 144.81,
+        "iqr": 124.06,
+        "p95": 264.552,
+        "p99": 349.0946,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 18,
+        "count": 177,
+        "share_pct": 3.54,
+        "mean": 97.066271,
+        "std": 115.258429,
+        "min": 0.07,
+        "q25": 22.88,
+        "median": 56.58,
+        "q75": 131.85,
+        "iqr": 108.97,
+        "p95": 278.298,
+        "p99": 468.2296,
+        "max": 999.99
+      },
+      {
+        "utc_hour": 19,
+        "count": 199,
+        "share_pct": 3.98,
+        "mean": 85.817839,
+        "std": 95.202937,
+        "min": 0.62,
+        "q25": 28.615,
+        "median": 57.81,
+        "q75": 113.24,
+        "iqr": 84.625,
+        "p95": 253.305,
+        "p99": 422.2384,
+        "max": 752.52
+      },
+      {
+        "utc_hour": 20,
+        "count": 195,
+        "share_pct": 3.9,
+        "mean": 104.223128,
+        "std": 105.523085,
+        "min": 0.38,
+        "q25": 30.51,
+        "median": 67.71,
+        "q75": 134.535,
+        "iqr": 104.025,
+        "p95": 330.295,
+        "p99": 409.0754,
+        "max": 545.72
+      },
+      {
+        "utc_hour": 21,
+        "count": 199,
+        "share_pct": 3.98,
+        "mean": 104.266884,
+        "std": 105.45105,
+        "min": 0.39,
+        "q25": 30.505,
+        "median": 72.13,
+        "q75": 143.1,
+        "iqr": 112.595,
+        "p95": 303.332,
+        "p99": 454.1796,
+        "max": 714.01
+      },
+      {
+        "utc_hour": 22,
+        "count": 194,
+        "share_pct": 3.88,
+        "mean": 96.463711,
+        "std": 95.000939,
+        "min": 0.85,
+        "q25": 28.1125,
+        "median": 62.24,
+        "q75": 127.575,
+        "iqr": 99.4625,
+        "p95": 301.558,
+        "p99": 383.4738,
+        "max": 493.42
+      },
+      {
+        "utc_hour": 23,
+        "count": 214,
+        "share_pct": 4.28,
+        "mean": 103.963364,
+        "std": 98.693153,
+        "min": 0.06,
+        "q25": 30.375,
+        "median": 68.435,
+        "q75": 160.0825,
+        "iqr": 129.7075,
+        "p95": 287.783,
+        "p99": 436.3408,
+        "max": 540.0
+      }
+    ],
+    "amount_by_local_hour": [
+      {
+        "local_hour": 0,
+        "count": 207,
+        "share_pct": 4.14,
+        "mean": 103.421884,
+        "std": 127.201235,
+        "min": 0.02,
+        "q25": 30.9,
+        "median": 66.2,
+        "q75": 126.705,
+        "iqr": 95.805,
+        "p95": 313.62,
+        "p99": 440.4248,
+        "max": 999.99
+      },
+      {
+        "local_hour": 1,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 89.700917,
+        "std": 86.184393,
+        "min": 0.01,
+        "q25": 28.2175,
+        "median": 61.43,
+        "q75": 125.79,
+        "iqr": 97.5725,
+        "p95": 282.408,
+        "p99": 339.2404,
+        "max": 425.86
+      },
+      {
+        "local_hour": 2,
+        "count": 237,
+        "share_pct": 4.74,
+        "mean": 104.800591,
+        "std": 97.278532,
+        "min": 1.06,
+        "q25": 28.83,
+        "median": 75.95,
+        "q75": 145.18,
+        "iqr": 116.35,
+        "p95": 278.626,
+        "p99": 392.644,
+        "max": 658.37
+      },
+      {
+        "local_hour": 3,
+        "count": 206,
+        "share_pct": 4.12,
+        "mean": 106.41568,
+        "std": 96.214411,
+        "min": 0.74,
+        "q25": 38.6825,
+        "median": 80.4,
+        "q75": 131.83,
+        "iqr": 93.1475,
+        "p95": 307.9125,
+        "p99": 427.0045,
+        "max": 493.81
+      },
+      {
+        "local_hour": 4,
+        "count": 224,
+        "share_pct": 4.48,
+        "mean": 96.991875,
+        "std": 109.754011,
+        "min": 0.04,
+        "q25": 23.6575,
+        "median": 66.05,
+        "q75": 144.9925,
+        "iqr": 121.335,
+        "p95": 284.806,
+        "p99": 433.7283,
+        "max": 999.99
+      },
+      {
+        "local_hour": 5,
+        "count": 202,
+        "share_pct": 4.04,
+        "mean": 107.504505,
+        "std": 133.961696,
+        "min": 0.02,
+        "q25": 27.965,
+        "median": 68.335,
+        "q75": 138.9225,
+        "iqr": 110.9575,
+        "p95": 326.1985,
+        "p99": 605.6135,
+        "max": 999.99
+      },
+      {
+        "local_hour": 6,
+        "count": 198,
+        "share_pct": 3.96,
+        "mean": 83.213687,
+        "std": 100.178339,
+        "min": 0.84,
+        "q25": 22.4075,
+        "median": 56.005,
+        "q75": 107.94,
+        "iqr": 85.5325,
+        "p95": 239.706,
+        "p99": 370.6153,
+        "max": 999.99
+      },
+      {
+        "local_hour": 7,
+        "count": 195,
+        "share_pct": 3.9,
+        "mean": 102.63559,
+        "std": 120.405811,
+        "min": 0.71,
+        "q25": 24.655,
+        "median": 67.13,
+        "q75": 131.995,
+        "iqr": 107.34,
+        "p95": 328.95,
+        "p99": 485.0772,
+        "max": 999.99
+      },
+      {
+        "local_hour": 8,
+        "count": 226,
+        "share_pct": 4.52,
+        "mean": 92.028274,
+        "std": 88.952747,
+        "min": 0.13,
+        "q25": 24.715,
+        "median": 60.975,
+        "q75": 134.6375,
+        "iqr": 109.9225,
+        "p95": 275.54,
+        "p99": 395.9975,
+        "max": 437.16
+      },
+      {
+        "local_hour": 9,
+        "count": 206,
+        "share_pct": 4.12,
+        "mean": 109.555825,
+        "std": 118.862535,
+        "min": 0.59,
+        "q25": 34.485,
+        "median": 71.22,
+        "q75": 162.7325,
+        "iqr": 128.2475,
+        "p95": 296.4975,
+        "p99": 429.2705,
+        "max": 999.99
+      },
+      {
+        "local_hour": 10,
+        "count": 212,
+        "share_pct": 4.24,
+        "mean": 93.372028,
+        "std": 87.591223,
+        "min": 0.54,
+        "q25": 30.7625,
+        "median": 67.08,
+        "q75": 128.8825,
+        "iqr": 98.12,
+        "p95": 272.304,
+        "p99": 368.1807,
+        "max": 498.55
+      },
+      {
+        "local_hour": 11,
+        "count": 200,
+        "share_pct": 4.0,
+        "mean": 99.8825,
+        "std": 123.362133,
+        "min": 0.14,
+        "q25": 28.6375,
+        "median": 60.18,
+        "q75": 116.2825,
+        "iqr": 87.645,
+        "p95": 275.789,
+        "p99": 572.5102,
+        "max": 999.99
+      },
+      {
+        "local_hour": 12,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 103.345917,
+        "std": 131.447959,
+        "min": 0.09,
+        "q25": 29.5125,
+        "median": 64.405,
+        "q75": 123.5775,
+        "iqr": 94.065,
+        "p95": 307.7025,
+        "p99": 640.0051,
+        "max": 999.99
+      },
+      {
+        "local_hour": 13,
+        "count": 200,
+        "share_pct": 4.0,
+        "mean": 114.87395,
+        "std": 128.758674,
+        "min": 0.3,
+        "q25": 29.53,
+        "median": 77.575,
+        "q75": 151.5625,
+        "iqr": 122.0325,
+        "p95": 338.226,
+        "p99": 553.489,
+        "max": 999.99
+      },
+      {
+        "local_hour": 14,
+        "count": 202,
+        "share_pct": 4.04,
+        "mean": 97.695198,
+        "std": 99.385317,
+        "min": 0.81,
+        "q25": 26.7675,
+        "median": 66.04,
+        "q75": 134.325,
+        "iqr": 107.5575,
+        "p95": 316.096,
+        "p99": 416.9731,
+        "max": 542.71
+      },
+      {
+        "local_hour": 15,
+        "count": 230,
+        "share_pct": 4.6,
+        "mean": 99.119696,
+        "std": 110.210743,
+        "min": 0.02,
+        "q25": 29.165,
+        "median": 65.93,
+        "q75": 135.285,
+        "iqr": 106.12,
+        "p95": 279.944,
+        "p99": 452.8766,
+        "max": 999.99
+      },
+      {
+        "local_hour": 16,
+        "count": 223,
+        "share_pct": 4.46,
+        "mean": 92.663991,
+        "std": 99.58233,
+        "min": 0.58,
+        "q25": 28.735,
+        "median": 63.82,
+        "q75": 118.68,
+        "iqr": 89.945,
+        "p95": 291.222,
+        "p99": 506.223,
+        "max": 596.11
+      },
+      {
+        "local_hour": 17,
+        "count": 218,
+        "share_pct": 4.36,
+        "mean": 94.346927,
+        "std": 104.311195,
+        "min": 0.08,
+        "q25": 20.75,
+        "median": 67.49,
+        "q75": 144.81,
+        "iqr": 124.06,
+        "p95": 264.552,
+        "p99": 349.0946,
+        "max": 999.99
+      },
+      {
+        "local_hour": 18,
+        "count": 177,
+        "share_pct": 3.54,
+        "mean": 97.066271,
+        "std": 115.258429,
+        "min": 0.07,
+        "q25": 22.88,
+        "median": 56.58,
+        "q75": 131.85,
+        "iqr": 108.97,
+        "p95": 278.298,
+        "p99": 468.2296,
+        "max": 999.99
+      },
+      {
+        "local_hour": 19,
+        "count": 199,
+        "share_pct": 3.98,
+        "mean": 85.817839,
+        "std": 95.202937,
+        "min": 0.62,
+        "q25": 28.615,
+        "median": 57.81,
+        "q75": 113.24,
+        "iqr": 84.625,
+        "p95": 253.305,
+        "p99": 422.2384,
+        "max": 752.52
+      },
+      {
+        "local_hour": 20,
+        "count": 195,
+        "share_pct": 3.9,
+        "mean": 104.223128,
+        "std": 105.523085,
+        "min": 0.38,
+        "q25": 30.51,
+        "median": 67.71,
+        "q75": 134.535,
+        "iqr": 104.025,
+        "p95": 330.295,
+        "p99": 409.0754,
+        "max": 545.72
+      },
+      {
+        "local_hour": 21,
+        "count": 199,
+        "share_pct": 3.98,
+        "mean": 104.266884,
+        "std": 105.45105,
+        "min": 0.39,
+        "q25": 30.505,
+        "median": 72.13,
+        "q75": 143.1,
+        "iqr": 112.595,
+        "p95": 303.332,
+        "p99": 454.1796,
+        "max": 714.01
+      },
+      {
+        "local_hour": 22,
+        "count": 194,
+        "share_pct": 3.88,
+        "mean": 96.463711,
+        "std": 95.000939,
+        "min": 0.85,
+        "q25": 28.1125,
+        "median": 62.24,
+        "q75": 127.575,
+        "iqr": 99.4625,
+        "p95": 301.558,
+        "p99": 383.4738,
+        "max": 493.42
+      },
+      {
+        "local_hour": 23,
+        "count": 214,
+        "share_pct": 4.28,
+        "mean": 103.963364,
+        "std": 98.693153,
+        "min": 0.06,
+        "q25": 30.375,
+        "median": 68.435,
+        "q75": 160.0825,
+        "iqr": 129.7075,
+        "p95": 287.783,
+        "p99": 436.3408,
+        "max": 540.0
+      }
+    ],
+    "entity_cardinality": {
+      "tx_per_user": {
+        "num_entities": 3809,
+        "mean": 1.31268,
+        "std": 0.578546,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 6,
+        "entities_gt_1_count": 990,
+        "entities_gt_1_pct": 25.991074,
+        "entities_gt_2_count": 179,
+        "entities_gt_2_pct": 4.699396,
+        "frequency_distribution": {
+          "1": 2819,
+          "2": 811,
+          "3": 161,
+          "4": 15,
+          "5": 2,
+          "6": 1
+        },
+        "top_entities": [
+          {
+            "user_id": "USER5780",
+            "value": 6
+          },
+          {
+            "user_id": "USER4719",
+            "value": 5
+          },
+          {
+            "user_id": "USER4072",
+            "value": 5
+          },
+          {
+            "user_id": "USER8206",
+            "value": 4
+          },
+          {
+            "user_id": "USER7980",
+            "value": 4
+          },
+          {
+            "user_id": "USER2184",
+            "value": 4
+          },
+          {
+            "user_id": "USER1956",
+            "value": 4
+          },
+          {
+            "user_id": "USER8833",
+            "value": 4
+          },
+          {
+            "user_id": "USER6592",
+            "value": 4
+          },
+          {
+            "user_id": "USER5875",
+            "value": 4
+          },
+          {
+            "user_id": "USER5757",
+            "value": 4
+          },
+          {
+            "user_id": "USER5524",
+            "value": 4
+          },
+          {
+            "user_id": "USER5033",
+            "value": 4
+          },
+          {
+            "user_id": "USER5000",
+            "value": 4
+          },
+          {
+            "user_id": "USER4854",
+            "value": 4
+          },
+          {
+            "user_id": "USER4748",
+            "value": 4
+          },
+          {
+            "user_id": "USER4374",
+            "value": 4
+          },
+          {
+            "user_id": "USER4155",
+            "value": 4
+          },
+          {
+            "user_id": "USER8693",
+            "value": 3
+          },
+          {
+            "user_id": "USER8697",
+            "value": 3
+          }
+        ]
+      },
+      "tx_per_device": {
+        "num_entities": 3774,
+        "mean": 1.324854,
+        "std": 0.598551,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 6,
+        "entities_gt_1_count": 1008,
+        "entities_gt_1_pct": 26.709062,
+        "entities_gt_2_count": 182,
+        "entities_gt_2_pct": 4.82247,
+        "frequency_distribution": {
+          "1": 2766,
+          "2": 826,
+          "3": 153,
+          "4": 23,
+          "5": 5,
+          "6": 1
+        },
+        "top_entities": [
+          {
+            "device_id": "DEV4771",
+            "value": 6
+          },
+          {
+            "device_id": "DEV4679",
+            "value": 5
+          },
+          {
+            "device_id": "DEV2992",
+            "value": 5
+          },
+          {
+            "device_id": "DEV1937",
+            "value": 5
+          },
+          {
+            "device_id": "DEV8811",
+            "value": 5
+          },
+          {
+            "device_id": "DEV8688",
+            "value": 5
+          },
+          {
+            "device_id": "DEV4942",
+            "value": 4
+          },
+          {
+            "device_id": "DEV4110",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2844",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8496",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8928",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8338",
+            "value": 4
+          },
+          {
+            "device_id": "DEV6243",
+            "value": 4
+          },
+          {
+            "device_id": "DEV9175",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2699",
+            "value": 4
+          },
+          {
+            "device_id": "DEV9330",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2691",
+            "value": 4
+          },
+          {
+            "device_id": "DEV5533",
+            "value": 4
+          },
+          {
+            "device_id": "DEV5237",
+            "value": 4
+          },
+          {
+            "device_id": "DEV3231",
+            "value": 4
+          }
+        ]
+      },
+      "tx_per_ip": {
+        "num_entities": 4999,
+        "mean": 1.0002,
+        "std": 0.014144,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "max": 2,
+        "entities_gt_1_count": 1,
+        "entities_gt_1_pct": 0.020004,
+        "entities_gt_2_count": 0,
+        "entities_gt_2_pct": 0.0,
+        "frequency_distribution": {
+          "1": 4998,
+          "2": 1
+        },
+        "top_entities": [
+          {
+            "ip_address": "137.11.229.1",
+            "value": 2
+          },
+          {
+            "ip_address": "1.151.134.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.171.167.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.208.102.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.208.109.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.240.23.1",
+            "value": 1
+          },
+          {
+            "ip_address": "98.132.178.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.38.171.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.136.13.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.4.4.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.79.118.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.95.7.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.107.75.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.11.82.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.118.107.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.125.115.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.131.205.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.188.89.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.191.63.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.23.220.1",
+            "value": 1
+          }
+        ]
+      },
+      "unique_users_per_device": {
+        "num_entities": 3774,
+        "mean": 1.324854,
+        "std": 0.598551,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 6,
+        "entities_gt_1_count": 1008,
+        "entities_gt_1_pct": 26.709062,
+        "entities_gt_2_count": 182,
+        "entities_gt_2_pct": 4.82247,
+        "frequency_distribution": {
+          "1": 2766,
+          "2": 826,
+          "3": 153,
+          "4": 23,
+          "5": 5,
+          "6": 1
+        },
+        "top_entities": [
+          {
+            "device_id": "DEV4771",
+            "value": 6
+          },
+          {
+            "device_id": "DEV4679",
+            "value": 5
+          },
+          {
+            "device_id": "DEV2992",
+            "value": 5
+          },
+          {
+            "device_id": "DEV1937",
+            "value": 5
+          },
+          {
+            "device_id": "DEV8811",
+            "value": 5
+          },
+          {
+            "device_id": "DEV8688",
+            "value": 5
+          },
+          {
+            "device_id": "DEV4942",
+            "value": 4
+          },
+          {
+            "device_id": "DEV4110",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2844",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8496",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8928",
+            "value": 4
+          },
+          {
+            "device_id": "DEV8338",
+            "value": 4
+          },
+          {
+            "device_id": "DEV6243",
+            "value": 4
+          },
+          {
+            "device_id": "DEV9175",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2699",
+            "value": 4
+          },
+          {
+            "device_id": "DEV9330",
+            "value": 4
+          },
+          {
+            "device_id": "DEV2691",
+            "value": 4
+          },
+          {
+            "device_id": "DEV5533",
+            "value": 4
+          },
+          {
+            "device_id": "DEV5237",
+            "value": 4
+          },
+          {
+            "device_id": "DEV3231",
+            "value": 4
+          }
+        ]
+      },
+      "unique_devices_per_user": {
+        "num_entities": 3809,
+        "mean": 1.31268,
+        "std": 0.578546,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 6,
+        "entities_gt_1_count": 990,
+        "entities_gt_1_pct": 25.991074,
+        "entities_gt_2_count": 179,
+        "entities_gt_2_pct": 4.699396,
+        "frequency_distribution": {
+          "1": 2819,
+          "2": 811,
+          "3": 161,
+          "4": 15,
+          "5": 2,
+          "6": 1
+        },
+        "top_entities": [
+          {
+            "user_id": "USER5780",
+            "value": 6
+          },
+          {
+            "user_id": "USER4719",
+            "value": 5
+          },
+          {
+            "user_id": "USER4072",
+            "value": 5
+          },
+          {
+            "user_id": "USER8206",
+            "value": 4
+          },
+          {
+            "user_id": "USER7980",
+            "value": 4
+          },
+          {
+            "user_id": "USER2184",
+            "value": 4
+          },
+          {
+            "user_id": "USER1956",
+            "value": 4
+          },
+          {
+            "user_id": "USER8833",
+            "value": 4
+          },
+          {
+            "user_id": "USER6592",
+            "value": 4
+          },
+          {
+            "user_id": "USER5875",
+            "value": 4
+          },
+          {
+            "user_id": "USER5757",
+            "value": 4
+          },
+          {
+            "user_id": "USER5524",
+            "value": 4
+          },
+          {
+            "user_id": "USER5033",
+            "value": 4
+          },
+          {
+            "user_id": "USER5000",
+            "value": 4
+          },
+          {
+            "user_id": "USER4854",
+            "value": 4
+          },
+          {
+            "user_id": "USER4748",
+            "value": 4
+          },
+          {
+            "user_id": "USER4374",
+            "value": 4
+          },
+          {
+            "user_id": "USER4155",
+            "value": 4
+          },
+          {
+            "user_id": "USER8693",
+            "value": 3
+          },
+          {
+            "user_id": "USER8697",
+            "value": 3
+          }
+        ]
+      },
+      "unique_countries_per_user": {
+        "num_entities": 3809,
+        "mean": 1.221843,
+        "std": 0.466173,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 5,
+        "entities_gt_1_count": 763,
+        "entities_gt_1_pct": 20.031504,
+        "entities_gt_2_count": 80,
+        "entities_gt_2_pct": 2.100289,
+        "frequency_distribution": {
+          "1": 3046,
+          "2": 683,
+          "3": 79,
+          "5": 1
+        },
+        "top_entities": [
+          {
+            "user_id": "USER5780",
+            "value": 5
+          },
+          {
+            "user_id": "USER2828",
+            "value": 3
+          },
+          {
+            "user_id": "USER9996",
+            "value": 3
+          },
+          {
+            "user_id": "USER3044",
+            "value": 3
+          },
+          {
+            "user_id": "USER3105",
+            "value": 3
+          },
+          {
+            "user_id": "USER3120",
+            "value": 3
+          },
+          {
+            "user_id": "USER9684",
+            "value": 3
+          },
+          {
+            "user_id": "USER3048",
+            "value": 3
+          },
+          {
+            "user_id": "USER2724",
+            "value": 3
+          },
+          {
+            "user_id": "USER3547",
+            "value": 3
+          },
+          {
+            "user_id": "USER3581",
+            "value": 3
+          },
+          {
+            "user_id": "USER3606",
+            "value": 3
+          },
+          {
+            "user_id": "USER3645",
+            "value": 3
+          },
+          {
+            "user_id": "USER3761",
+            "value": 3
+          },
+          {
+            "user_id": "USER3745",
+            "value": 3
+          },
+          {
+            "user_id": "USER9711",
+            "value": 3
+          },
+          {
+            "user_id": "USER3832",
+            "value": 3
+          },
+          {
+            "user_id": "USER3817",
+            "value": 3
+          },
+          {
+            "user_id": "USER9533",
+            "value": 3
+          },
+          {
+            "user_id": "USER3866",
+            "value": 3
+          }
+        ]
+      },
+      "unique_users_per_ip": {
+        "num_entities": 4999,
+        "mean": 1.0002,
+        "std": 0.014144,
+        "min": 1,
+        "p50": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "max": 2,
+        "entities_gt_1_count": 1,
+        "entities_gt_1_pct": 0.020004,
+        "entities_gt_2_count": 0,
+        "entities_gt_2_pct": 0.0,
+        "frequency_distribution": {
+          "1": 4998,
+          "2": 1
+        },
+        "top_entities": [
+          {
+            "ip_address": "137.11.229.1",
+            "value": 2
+          },
+          {
+            "ip_address": "1.151.134.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.171.167.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.208.102.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.208.109.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.240.23.1",
+            "value": 1
+          },
+          {
+            "ip_address": "98.132.178.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.38.171.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.136.13.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.4.4.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.79.118.1",
+            "value": 1
+          },
+          {
+            "ip_address": "1.95.7.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.107.75.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.11.82.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.118.107.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.125.115.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.131.205.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.188.89.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.191.63.1",
+            "value": 1
+          },
+          {
+            "ip_address": "10.23.220.1",
+            "value": 1
+          }
+        ]
+      }
+    },
+    "temporal_volume_utc": {
+      "num_distinct_days": 8,
+      "daily_count_stats": {
+        "count": 8,
+        "mean": 625.0,
+        "std": 210.376533,
+        "min": 128.0,
+        "p01": 157.89,
+        "p05": 277.45,
+        "p25": 635.25,
+        "p50": 723.0,
+        "p75": 734.75,
+        "iqr": 99.5,
+        "p90": 737.3,
+        "p95": 737.65,
+        "p99": 737.93,
+        "p99_9": 737.993,
+        "max": 738.0,
+        "skewness": -2.393363
+      },
+      "daily_counts": [
+        {
+          "utc_date": "2025-08-04",
+          "transaction_count": 128,
+          "total_amount": 14113.19,
+          "median_amount": 76.375,
+          "unique_users": 126,
+          "unique_devices": 127
+        },
+        {
+          "utc_date": "2025-08-05",
+          "transaction_count": 738,
+          "total_amount": 76602.31,
+          "median_amount": 69.96,
+          "unique_users": 712,
+          "unique_devices": 714
+        },
+        {
+          "utc_date": "2025-08-06",
+          "transaction_count": 731,
+          "total_amount": 66985.47,
+          "median_amount": 67.4,
+          "unique_users": 705,
+          "unique_devices": 701
+        },
+        {
+          "utc_date": "2025-08-07",
+          "transaction_count": 734,
+          "total_amount": 76512.55,
+          "median_amount": 67.255,
+          "unique_users": 707,
+          "unique_devices": 708
+        },
+        {
+          "utc_date": "2025-08-08",
+          "transaction_count": 662,
+          "total_amount": 65194.78,
+          "median_amount": 68.54,
+          "unique_users": 635,
+          "unique_devices": 637
+        },
+        {
+          "utc_date": "2025-08-09",
+          "transaction_count": 737,
+          "total_amount": 65723.18,
+          "median_amount": 59.42,
+          "unique_users": 707,
+          "unique_devices": 711
+        },
+        {
+          "utc_date": "2025-08-10",
+          "transaction_count": 715,
+          "total_amount": 74618.32,
+          "median_amount": 67.8,
+          "unique_users": 693,
+          "unique_devices": 689
+        },
+        {
+          "utc_date": "2025-08-11",
+          "transaction_count": 555,
+          "total_amount": 56604.38,
+          "median_amount": 65.89,
+          "unique_users": 544,
+          "unique_devices": 532
+        }
+      ],
+      "hourly_utc_count_stats": {
+        "count": 24,
+        "mean": 208.333333,
+        "std": 13.902351,
+        "min": 177.0,
+        "p01": 180.91,
+        "p05": 194.15,
+        "p25": 199.0,
+        "p50": 206.0,
+        "p75": 218.0,
+        "iqr": 19.0,
+        "p90": 225.4,
+        "p95": 229.4,
+        "p99": 235.39,
+        "p99_9": 236.839,
+        "max": 237.0,
+        "skewness": 0.111451
+      },
+      "hourly_counts": [
+        {
+          "hour": 0,
+          "utc_count": 207,
+          "utc_pct": 4.14,
+          "local_count": 207,
+          "local_pct": 4.14
+        },
+        {
+          "hour": 1,
+          "utc_count": 218,
+          "utc_pct": 4.36,
+          "local_count": 218,
+          "local_pct": 4.36
+        },
+        {
+          "hour": 2,
+          "utc_count": 237,
+          "utc_pct": 4.74,
+          "local_count": 237,
+          "local_pct": 4.74
+        },
+        {
+          "hour": 3,
+          "utc_count": 206,
+          "utc_pct": 4.12,
+          "local_count": 206,
+          "local_pct": 4.12
+        },
+        {
+          "hour": 4,
+          "utc_count": 224,
+          "utc_pct": 4.48,
+          "local_count": 224,
+          "local_pct": 4.48
+        },
+        {
+          "hour": 5,
+          "utc_count": 202,
+          "utc_pct": 4.04,
+          "local_count": 202,
+          "local_pct": 4.04
+        },
+        {
+          "hour": 6,
+          "utc_count": 198,
+          "utc_pct": 3.96,
+          "local_count": 198,
+          "local_pct": 3.96
+        },
+        {
+          "hour": 7,
+          "utc_count": 195,
+          "utc_pct": 3.9,
+          "local_count": 195,
+          "local_pct": 3.9
+        },
+        {
+          "hour": 8,
+          "utc_count": 226,
+          "utc_pct": 4.52,
+          "local_count": 226,
+          "local_pct": 4.52
+        },
+        {
+          "hour": 9,
+          "utc_count": 206,
+          "utc_pct": 4.12,
+          "local_count": 206,
+          "local_pct": 4.12
+        },
+        {
+          "hour": 10,
+          "utc_count": 212,
+          "utc_pct": 4.24,
+          "local_count": 212,
+          "local_pct": 4.24
+        },
+        {
+          "hour": 11,
+          "utc_count": 200,
+          "utc_pct": 4.0,
+          "local_count": 200,
+          "local_pct": 4.0
+        },
+        {
+          "hour": 12,
+          "utc_count": 218,
+          "utc_pct": 4.36,
+          "local_count": 218,
+          "local_pct": 4.36
+        },
+        {
+          "hour": 13,
+          "utc_count": 200,
+          "utc_pct": 4.0,
+          "local_count": 200,
+          "local_pct": 4.0
+        },
+        {
+          "hour": 14,
+          "utc_count": 202,
+          "utc_pct": 4.04,
+          "local_count": 202,
+          "local_pct": 4.04
+        },
+        {
+          "hour": 15,
+          "utc_count": 230,
+          "utc_pct": 4.6,
+          "local_count": 230,
+          "local_pct": 4.6
+        },
+        {
+          "hour": 16,
+          "utc_count": 223,
+          "utc_pct": 4.46,
+          "local_count": 223,
+          "local_pct": 4.46
+        },
+        {
+          "hour": 17,
+          "utc_count": 218,
+          "utc_pct": 4.36,
+          "local_count": 218,
+          "local_pct": 4.36
+        },
+        {
+          "hour": 18,
+          "utc_count": 177,
+          "utc_pct": 3.54,
+          "local_count": 177,
+          "local_pct": 3.54
+        },
+        {
+          "hour": 19,
+          "utc_count": 199,
+          "utc_pct": 3.98,
+          "local_count": 199,
+          "local_pct": 3.98
+        },
+        {
+          "hour": 20,
+          "utc_count": 195,
+          "utc_pct": 3.9,
+          "local_count": 195,
+          "local_pct": 3.9
+        },
+        {
+          "hour": 21,
+          "utc_count": 199,
+          "utc_pct": 3.98,
+          "local_count": 199,
+          "local_pct": 3.98
+        },
+        {
+          "hour": 22,
+          "utc_count": 194,
+          "utc_pct": 3.88,
+          "local_count": 194,
+          "local_pct": 3.88
+        },
+        {
+          "hour": 23,
+          "utc_count": 214,
+          "utc_pct": 4.28,
+          "local_count": 214,
+          "local_pct": 4.28
+        }
+      ],
+      "day_of_week_counts": [
+        {
+          "utc_dow_num": 0,
+          "utc_dow": "Monday",
+          "transaction_count": 683
+        },
+        {
+          "utc_dow_num": 1,
+          "utc_dow": "Tuesday",
+          "transaction_count": 738
+        },
+        {
+          "utc_dow_num": 2,
+          "utc_dow": "Wednesday",
+          "transaction_count": 731
+        },
+        {
+          "utc_dow_num": 3,
+          "utc_dow": "Thursday",
+          "transaction_count": 734
+        },
+        {
+          "utc_dow_num": 4,
+          "utc_dow": "Friday",
+          "transaction_count": 662
+        },
+        {
+          "utc_dow_num": 5,
+          "utc_dow": "Saturday",
+          "transaction_count": 737
+        },
+        {
+          "utc_dow_num": 6,
+          "utc_dow": "Sunday",
+          "transaction_count": 715
+        }
+      ]
+    }
+  },
+  "generated_files": [
+    "eda_summary.json",
+    "baseline_by_category.csv",
+    "baseline_by_country.csv",
+    "baseline_by_utc_hour.csv",
+    "baseline_by_local_hour.csv",
+    "daily_volume_utc.csv",
+    "hourly_volume_utc.csv",
+    "entity_cardinality_summary.csv",
+    "01_amount_distribution.png",
+    "02_amount_by_category_and_country.png",
+    "03_temporal_volume_utc.png",
+    "04_entity_repetition_distributions.png",
+    "05_ip_and_hour_diagnostics.png"
+  ]
+}

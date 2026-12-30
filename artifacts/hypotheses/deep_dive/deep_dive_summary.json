@@ -1,0 +1,1125 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-29T21:33:37.926249+00:00",
+    "script": "scripts/02b_anomaly_deep_dive.py",
+    "input_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\data\\raw\\Snapp_Fraud_Risk_team_Task.csv",
+    "sha256": "36fd9b74206210ab74cefb71a762d5e16a9e7754428b092cc920e71180bbb530",
+    "seed": 42,
+    "python_version": "3.12.16"
+  },
+  "amount_spikes": {
+    "n_total": 5000,
+    "n_unique_amounts": 4435,
+    "robust_exp_scale_median_over_ln2": 95.802164,
+    "key_regions": {
+      "eq_0_01": 1,
+      "lt_0_50": 20,
+      "eq_0_99": 31,
+      "lt_1_00": 79,
+      "eq_1_00": 2,
+      "lte_5_00": 254,
+      "gte_500_00": 39,
+      "gte_600_00": 24,
+      "gte_700_00": 18,
+      "gte_900_00": 15,
+      "gte_999_00": 15,
+      "eq_999_99": 15,
+      "max_amount": 999.99,
+      "min_amount": 0.01
+    },
+    "significant_bonferroni_0_01_count": 2,
+    "significant_bonferroni_0_01_amounts": [
+      {
+        "amount": 0.99,
+        "count": 31,
+        "share_pct": 0.62,
+        "expected_count_exp_robust": 0.516543,
+        "excess_count": 30.483457,
+        "lift_vs_exp_robust": 60.014324,
+        "p_value_greater": 0.0,
+        "p_value_fdr_bh": 0.0,
+        "p_value_bonferroni": 0.0,
+        "is_significant_fdr_0_01": true,
+        "is_significant_bonf_0_01": true
+      },
+      {
+        "amount": 999.99,
+        "count": 15,
+        "share_pct": 0.3,
+        "expected_count_exp_robust": 1.5e-05,
+        "excess_count": 14.999985,
+        "lift_vs_exp_robust": 981056.807083,
+        "p_value_greater": 0.0,
+        "p_value_fdr_bh": 0.0,
+        "p_value_bonferroni": 0.0,
+        "is_significant_fdr_0_01": true,
+        "is_significant_bonf_0_01": true
+      }
+    ],
+    "top_repeated_amounts": [
+      {
+        "amount": 0.99,
+        "count": 31,
+        "share_pct": 0.62,
+        "expected_count_exp_robust": 0.516543,
+        "excess_count": 30.483457,
+        "lift_vs_exp_robust": 60.014324,
+        "p_value_greater": 0.0,
+        "p_value_fdr_bh": 0.0,
+        "p_value_bonferroni": 0.0,
+        "is_significant_fdr_0_01": true,
+        "is_significant_bonf_0_01": true
+      },
+      {
+        "amount": 999.99,
+        "count": 15,
+        "share_pct": 0.3,
+        "expected_count_exp_robust": 1.5e-05,
+        "excess_count": 14.999985,
+        "lift_vs_exp_robust": 981056.807083,
+        "p_value_greater": 0.0,
+        "p_value_fdr_bh": 0.0,
+        "p_value_bonferroni": 0.0,
+        "is_significant_fdr_0_01": true,
+        "is_significant_bonf_0_01": true
+      },
+      {
+        "amount": 72.8,
+        "count": 4,
+        "share_pct": 0.08,
+        "expected_count_exp_robust": 0.244104,
+        "excess_count": 3.755896,
+        "lift_vs_exp_robust": 16.386469,
+        "p_value_greater": 0.000122,
+        "p_value_fdr_bh": 0.179864,
+        "p_value_bonferroni": 0.539591,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 13.48,
+        "count": 4,
+        "share_pct": 0.08,
+        "expected_count_exp_robust": 0.453405,
+        "excess_count": 3.546595,
+        "lift_vs_exp_robust": 8.822129,
+        "p_value_greater": 0.001228,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 95.24,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.19313,
+        "excess_count": 2.80687,
+        "lift_vs_exp_robust": 15.533618,
+        "p_value_greater": 0.001039,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 93.32,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.197039,
+        "excess_count": 2.802961,
+        "lift_vs_exp_robust": 15.225403,
+        "p_value_greater": 0.0011,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 92.44,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.198857,
+        "excess_count": 2.801143,
+        "lift_vs_exp_robust": 15.086189,
+        "p_value_greater": 0.001129,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 86.93,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.21063,
+        "excess_count": 2.78937,
+        "lift_vs_exp_robust": 14.242997,
+        "p_value_greater": 0.00133,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 81.38,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.223192,
+        "excess_count": 2.776808,
+        "lift_vs_exp_robust": 13.441319,
+        "p_value_greater": 0.001568,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 77.3,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.232903,
+        "excess_count": 2.767097,
+        "lift_vs_exp_robust": 12.880901,
+        "p_value_greater": 0.001769,
+        "p_value_fdr_bh": 0.199087,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 71.28,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.248008,
+        "excess_count": 2.751992,
+        "lift_vs_exp_robust": 12.0964,
+        "p_value_greater": 0.002112,
+        "p_value_fdr_bh": 0.211912,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 66.63,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.260342,
+        "excess_count": 2.739658,
+        "lift_vs_exp_robust": 11.523291,
+        "p_value_greater": 0.002421,
+        "p_value_fdr_bh": 0.211912,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 66.41,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.260941,
+        "excess_count": 2.739059,
+        "lift_vs_exp_robust": 11.49686,
+        "p_value_greater": 0.002437,
+        "p_value_fdr_bh": 0.211912,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 61.75,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.273947,
+        "excess_count": 2.726053,
+        "lift_vs_exp_robust": 10.951014,
+        "p_value_greater": 0.002793,
+        "p_value_fdr_bh": 0.230536,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 56.27,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.290074,
+        "excess_count": 2.709926,
+        "lift_vs_exp_robust": 10.342181,
+        "p_value_greater": 0.003276,
+        "p_value_fdr_bh": 0.233284,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 52.85,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.300616,
+        "excess_count": 2.699384,
+        "lift_vs_exp_robust": 9.979493,
+        "p_value_greater": 0.003618,
+        "p_value_fdr_bh": 0.235992,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 39.95,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.343947,
+        "excess_count": 2.656053,
+        "lift_vs_exp_robust": 8.722272,
+        "p_value_greater": 0.005249,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 39.73,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.344738,
+        "excess_count": 2.655262,
+        "lift_vs_exp_robust": 8.702265,
+        "p_value_greater": 0.005282,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 38.65,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.348646,
+        "excess_count": 2.651354,
+        "lift_vs_exp_robust": 8.604713,
+        "p_value_greater": 0.005448,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 37.93,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.351276,
+        "excess_count": 2.648724,
+        "lift_vs_exp_robust": 8.540287,
+        "p_value_greater": 0.005562,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 36.13,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.357939,
+        "excess_count": 2.642061,
+        "lift_vs_exp_robust": 8.381324,
+        "p_value_greater": 0.005855,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 33.12,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.369363,
+        "excess_count": 2.630637,
+        "lift_vs_exp_robust": 8.122086,
+        "p_value_greater": 0.00638,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 29.06,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.385353,
+        "excess_count": 2.614647,
+        "lift_vs_exp_robust": 7.785072,
+        "p_value_greater": 0.007161,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 28.76,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.386562,
+        "excess_count": 2.613438,
+        "lift_vs_exp_robust": 7.760731,
+        "p_value_greater": 0.007222,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 26.51,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.395748,
+        "excess_count": 2.604252,
+        "lift_vs_exp_robust": 7.580587,
+        "p_value_greater": 0.007697,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 26.43,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.396078,
+        "excess_count": 2.603922,
+        "lift_vs_exp_robust": 7.57426,
+        "p_value_greater": 0.007714,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 25.04,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.401867,
+        "excess_count": 2.598133,
+        "lift_vs_exp_robust": 7.465157,
+        "p_value_greater": 0.008023,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 23.79,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.407145,
+        "excess_count": 2.592855,
+        "lift_vs_exp_robust": 7.368387,
+        "p_value_greater": 0.008311,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 22.46,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.412836,
+        "excess_count": 2.587164,
+        "lift_vs_exp_robust": 7.2668,
+        "p_value_greater": 0.008629,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      },
+      {
+        "amount": 21.32,
+        "count": 3,
+        "share_pct": 0.06,
+        "expected_count_exp_robust": 0.417778,
+        "excess_count": 2.582222,
+        "lift_vs_exp_robust": 7.180841,
+        "p_value_greater": 0.00891,
+        "p_value_fdr_bh": 0.256733,
+        "p_value_bonferroni": 1.0,
+        "is_significant_fdr_0_01": false,
+        "is_significant_bonf_0_01": false
+      }
+    ]
+  },
+  "subset_profiles": {
+    "amount_eq_999_99": {
+      "count": 15,
+      "share_of_total_pct": 0.3,
+      "unique_users": 15,
+      "unique_devices": 15,
+      "rows_with_repeat_user": 15,
+      "rows_with_repeat_device": 6,
+      "by_merchant_category": {
+        "digital_goods": 7,
+        "electronics": 4,
+        "jewelry": 4
+      },
+      "by_country": {
+        "US": 8,
+        "CA": 2,
+        "JP": 2,
+        "UK": 2,
+        "AU": 1
+      },
+      "distinct_utc_hours": 12,
+      "by_utc_hour": {
+        "0": 2,
+        "4": 1,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "9": 1,
+        "11": 1,
+        "12": 2,
+        "13": 1,
+        "15": 1,
+        "17": 1,
+        "18": 1
+      },
+      "by_utc_date": {
+        "2025-08-05": 4,
+        "2025-08-07": 2,
+        "2025-08-08": 1,
+        "2025-08-09": 1,
+        "2025-08-10": 3,
+        "2025-08-11": 4
+      },
+      "raw_row_idx_min": 1369,
+      "raw_row_idx_max": 4939,
+      "top_exact_amounts": [
+        {
+          "amount": 999.99,
+          "count": 15
+        }
+      ],
+      "sample_transaction_ids": [
+        "TX13623",
+        "TX13730",
+        "TX14580",
+        "TX12801",
+        "TX14753",
+        "TX13105",
+        "TX14764",
+        "TX14939",
+        "TX13367",
+        "TX11369",
+        "TX13060",
+        "TX11856",
+        "TX14147",
+        "TX11983",
+        "TX14582"
+      ]
+    },
+    "amount_gte_500_00": {
+      "count": 39,
+      "share_of_total_pct": 0.78,
+      "unique_users": 39,
+      "unique_devices": 38,
+      "rows_with_repeat_user": 27,
+      "rows_with_repeat_device": 20,
+      "by_merchant_category": {
+        "digital_goods": 14,
+        "electronics": 11,
+        "jewelry": 7,
+        "groceries": 7
+      },
+      "by_country": {
+        "US": 16,
+        "CA": 9,
+        "UK": 5,
+        "JP": 4,
+        "AU": 3,
+        "DE": 2
+      },
+      "distinct_utc_hours": 19,
+      "by_utc_hour": {
+        "0": 2,
+        "2": 1,
+        "4": 2,
+        "5": 4,
+        "6": 1,
+        "7": 2,
+        "9": 2,
+        "11": 4,
+        "12": 3,
+        "13": 3,
+        "14": 1,
+        "15": 2,
+        "16": 3,
+        "17": 1,
+        "18": 2,
+        "19": 2,
+        "20": 2,
+        "21": 1,
+        "23": 1
+      },
+      "by_utc_date": {
+        "2025-08-05": 7,
+        "2025-08-06": 3,
+        "2025-08-07": 6,
+        "2025-08-08": 6,
+        "2025-08-09": 4,
+        "2025-08-10": 7,
+        "2025-08-11": 6
+      },
+      "raw_row_idx_min": 148,
+      "raw_row_idx_max": 4939,
+      "top_exact_amounts": [
+        {
+          "amount": 999.99,
+          "count": 15
+        },
+        {
+          "amount": 681.67,
+          "count": 1
+        },
+        {
+          "amount": 552.47,
+          "count": 1
+        },
+        {
+          "amount": 521.48,
+          "count": 1
+        },
+        {
+          "amount": 547.32,
+          "count": 1
+        },
+        {
+          "amount": 516.52,
+          "count": 1
+        },
+        {
+          "amount": 645.11,
+          "count": 1
+        },
+        {
+          "amount": 658.37,
+          "count": 1
+        },
+        {
+          "amount": 557.92,
+          "count": 1
+        },
+        {
+          "amount": 654.37,
+          "count": 1
+        },
+        {
+          "amount": 576.01,
+          "count": 1
+        },
+        {
+          "amount": 538.64,
+          "count": 1
+        },
+        {
+          "amount": 733.9,
+          "count": 1
+        },
+        {
+          "amount": 596.11,
+          "count": 1
+        },
+        {
+          "amount": 517.26,
+          "count": 1
+        }
+      ],
+      "sample_transaction_ids": [
+        "TX13623",
+        "TX12886",
+        "TX13730",
+        "TX14580",
+        "TX14051",
+        "TX12176",
+        "TX12801",
+        "TX13614",
+        "TX13927",
+        "TX14776",
+        "TX14822",
+        "TX14753",
+        "TX11261",
+        "TX13105",
+        "TX11956",
+        "TX11882",
+        "TX10782",
+        "TX11219",
+        "TX14764",
+        "TX13029",
+        "TX10174",
+        "TX12189",
+        "TX14939",
+        "TX13895",
+        "TX10148"
+      ]
+    },
+    "amount_lt_1_00": {
+      "count": 79,
+      "share_of_total_pct": 1.58,
+      "unique_users": 64,
+      "unique_devices": 79,
+      "rows_with_repeat_user": 55,
+      "rows_with_repeat_device": 32,
+      "by_merchant_category": {
+        "electronics": 22,
+        "groceries": 21,
+        "jewelry": 21,
+        "digital_goods": 15
+      },
+      "by_country": {
+        "US": 23,
+        "UK": 16,
+        "CA": 13,
+        "JP": 11,
+        "AU": 9,
+        "DE": 7
+      },
+      "distinct_utc_hours": 23,
+      "by_utc_hour": {
+        "0": 4,
+        "1": 5,
+        "3": 3,
+        "4": 4,
+        "5": 2,
+        "6": 3,
+        "7": 2,
+        "8": 7,
+        "9": 5,
+        "10": 4,
+        "11": 5,
+        "12": 3,
+        "13": 2,
+        "14": 1,
+        "15": 4,
+        "16": 4,
+        "17": 6,
+        "18": 2,
+        "19": 1,
+        "20": 1,
+        "21": 6,
+        "22": 2,
+        "23": 3
+      },
+      "by_utc_date": {
+        "2025-08-05": 11,
+        "2025-08-06": 17,
+        "2025-08-07": 6,
+        "2025-08-08": 12,
+        "2025-08-09": 8,
+        "2025-08-10": 11,
+        "2025-08-11": 14
+      },
+      "raw_row_idx_min": 45,
+      "raw_row_idx_max": 4917,
+      "top_exact_amounts": [
+        {
+          "amount": 0.99,
+          "count": 31
+        },
+        {
+          "amount": 0.02,
+          "count": 3
+        },
+        {
+          "amount": 0.04,
+          "count": 2
+        },
+        {
+          "amount": 0.92,
+          "count": 2
+        },
+        {
+          "amount": 0.09,
+          "count": 2
+        },
+        {
+          "amount": 0.74,
+          "count": 2
+        },
+        {
+          "amount": 0.37,
+          "count": 2
+        },
+        {
+          "amount": 0.93,
+          "count": 2
+        },
+        {
+          "amount": 0.91,
+          "count": 2
+        },
+        {
+          "amount": 0.85,
+          "count": 2
+        },
+        {
+          "amount": 0.71,
+          "count": 2
+        },
+        {
+          "amount": 0.7,
+          "count": 1
+        },
+        {
+          "amount": 0.13,
+          "count": 1
+        },
+        {
+          "amount": 0.01,
+          "count": 1
+        },
+        {
+          "amount": 0.81,
+          "count": 1
+        }
+      ],
+      "sample_transaction_ids": [
+        "TX14618",
+        "TX11781",
+        "TX13013",
+        "TX12219",
+        "TX12474",
+        "TX10201",
+        "TX14826",
+        "TX12556",
+        "TX14610",
+        "TX10770",
+        "TX14383",
+        "TX14917",
+        "TX12694",
+        "TX10897",
+        "TX12190",
+        "TX11374",
+        "TX10803",
+        "TX14869",
+        "TX11288",
+        "TX12296",
+        "TX14325",
+        "TX13226",
+        "TX13949",
+        "TX11293",
+        "TX12531"
+      ]
+    }
+  },
+  "duplicate_tuples": {
+    "user_amount_category": {
+      "columns": [
+        "user_id",
+        "amount",
+        "merchant_category"
+      ],
+      "total_rows": 10,
+      "num_groups": 5,
+      "top_amounts_in_duplicates": [
+        {
+          "amount": 0.99,
+          "rows": 10
+        }
+      ]
+    },
+    "user_amount": {
+      "columns": [
+        "user_id",
+        "amount"
+      ],
+      "total_rows": 30,
+      "num_groups": 15,
+      "top_amounts_in_duplicates": [
+        {
+          "amount": 0.99,
+          "rows": 30
+        }
+      ]
+    },
+    "device_amount_category": {
+      "columns": [
+        "device_id",
+        "amount",
+        "merchant_category"
+      ],
+      "total_rows": 0,
+      "num_groups": 0,
+      "top_amounts_in_duplicates": []
+    },
+    "device_amount": {
+      "columns": [
+        "device_id",
+        "amount"
+      ],
+      "total_rows": 0,
+      "num_groups": 0,
+      "top_amounts_in_duplicates": []
+    },
+    "ip_address": {
+      "columns": [
+        "ip_address"
+      ],
+      "total_rows": 2,
+      "num_groups": 1,
+      "top_amounts_in_duplicates": [
+        {
+          "amount": 14.32,
+          "rows": 1
+        },
+        {
+          "amount": 300.79,
+          "rows": 1
+        }
+      ]
+    }
+  },
+  "cents_and_digits_decomposition": {
+    "robust_exp_scale": 95.802164,
+    "bonferroni_spike_amounts_excluded": [
+      0.99,
+      999.99
+    ],
+    "variants": {
+      "all_rows": {
+        "n_rows": 5000,
+        "cents_99_count": 82,
+        "cents_99_expected": 50.0,
+        "cents_99_p_two_sided": 2.5e-05,
+        "cents_00_count": 65,
+        "cents_00_expected": 50.0,
+        "cents_00_p_two_sided": 0.038836,
+        "cents_01_count": 45,
+        "cents_01_expected": 50.0,
+        "cents_01_p_two_sided": 0.522474,
+        "cents_uniformity_chi2": 107.68,
+        "cents_uniformity_p": 0.258892,
+        "first_digit_9_obs": 289,
+        "first_digit_9_exp_vs_exp": 248.025,
+        "first_digit_vs_exp_chi2": 17.498323,
+        "first_digit_vs_exp_p": 0.025319
+      },
+      "excluding_999_99": {
+        "n_rows": 4985,
+        "cents_99_count": 67,
+        "cents_99_expected": 49.85,
+        "cents_99_p_two_sided": 0.018541,
+        "cents_00_count": 65,
+        "cents_00_expected": 49.85,
+        "cents_00_p_two_sided": 0.038462,
+        "cents_01_count": 45,
+        "cents_01_expected": 49.85,
+        "cents_01_p_two_sided": 0.568465,
+        "cents_uniformity_chi2": 93.214644,
+        "cents_uniformity_p": 0.644981,
+        "first_digit_9_obs": 274,
+        "first_digit_9_exp_vs_exp": 247.280925,
+        "first_digit_vs_exp_chi2": 13.44467,
+        "first_digit_vs_exp_p": 0.097438
+      },
+      "excluding_999_99_and_0_99": {
+        "n_rows": 4954,
+        "cents_99_count": 36,
+        "cents_99_expected": 49.54,
+        "cents_99_p_two_sided": 0.053529,
+        "cents_00_count": 65,
+        "cents_00_expected": 49.54,
+        "cents_00_p_two_sided": 0.031854,
+        "cents_01_count": 45,
+        "cents_01_expected": 49.54,
+        "cents_01_p_two_sided": 0.567849,
+        "cents_uniformity_chi2": 91.538958,
+        "cents_uniformity_p": 0.690217,
+        "first_digit_9_obs": 243,
+        "first_digit_9_exp_vs_exp": 245.74317,
+        "first_digit_vs_exp_chi2": 10.504289,
+        "first_digit_vs_exp_p": 0.231398
+      },
+      "excluding_all_bonf_spikes": {
+        "n_rows": 4954,
+        "cents_99_count": 36,
+        "cents_99_expected": 49.54,
+        "cents_99_p_two_sided": 0.053529,
+        "cents_00_count": 65,
+        "cents_00_expected": 49.54,
+        "cents_00_p_two_sided": 0.031854,
+        "cents_01_count": 45,
+        "cents_01_expected": 49.54,
+        "cents_01_p_two_sided": 0.567849,
+        "cents_uniformity_chi2": 91.538958,
+        "cents_uniformity_p": 0.690217,
+        "first_digit_9_obs": 243,
+        "first_digit_9_exp_vs_exp": 245.74317,
+        "first_digit_vs_exp_chi2": 10.504289,
+        "first_digit_vs_exp_p": 0.231398
+      }
+    }
+  },
+  "unconfounded_card_testing_summary": {
+    "total_combinations_tested": 128,
+    "significant_fdr_0_05_count": 0,
+    "lowest_raw_p_row": {
+      "entity": "user",
+      "small_lt": 1.0,
+      "next_gte_fixed": 500.0,
+      "window": "24h",
+      "small_hit": 2,
+      "small_total": 33,
+      "small_rate": 0.060606,
+      "other_hit": 1,
+      "other_total": 1158,
+      "other_rate": 0.000864,
+      "lift": 70.181818,
+      "odds_ratio": 74.645161,
+      "p_value_greater": 0.002196,
+      "p_value_fdr_bh": 0.281139
+    }
+  },
+  "fast_pairs_le_30min_count": 18,
+  "exponential_fit_comparison": {
+    "full": {
+      "n": 5000,
+      "mean_mle_scale": 99.270836,
+      "median": 66.405,
+      "robust_scale_median_over_ln2": 95.802164,
+      "ks_vs_mle": {
+        "stat": 0.018865,
+        "p": 0.056213
+      },
+      "ks_vs_robust": {
+        "stat": 0.012315,
+        "p": 0.430823
+      },
+      "ks_vs_exp_100": {
+        "stat": 0.021493,
+        "p": 0.019432
+      },
+      "quantiles": {
+        "p1": {
+          "observed": 0.99,
+          "exp_robust": 0.962844,
+          "exp_100": 1.005034
+        },
+        "p5": {
+          "observed": 4.898,
+          "exp_robust": 4.914009,
+          "exp_100": 5.129329
+        },
+        "p25": {
+          "observed": 28.0775,
+          "exp_robust": 27.560565,
+          "exp_100": 28.768207
+        },
+        "p50": {
+          "observed": 66.405,
+          "exp_robust": 66.405,
+          "exp_100": 69.314718
+        },
+        "p75": {
+          "observed": 134.1725,
+          "exp_robust": 132.81,
+          "exp_100": 138.629436
+        },
+        "p90": {
+          "observed": 231.449,
+          "exp_robust": 220.592635,
+          "exp_100": 230.258509
+        },
+        "p95": {
+          "observed": 295.429,
+          "exp_robust": 286.997635,
+          "exp_100": 299.573227
+        },
+        "p99": {
+          "observed": 454.2956,
+          "exp_robust": 441.18527,
+          "exp_100": 460.517019
+        },
+        "p99.5": {
+          "observed": 580.67755,
+          "exp_robust": 507.59027,
+          "exp_100": 529.831737
+        },
+        "p99.9": {
+          "observed": 999.99,
+          "exp_robust": 661.777905,
+          "exp_100": 690.775528
+        }
+      }
+    },
+    "no_bonf_spikes": {
+      "n": 4954,
+      "mean_mle_scale": 97.158587,
+      "median": 66.61,
+      "robust_scale_median_over_ln2": 96.097917,
+      "ks_vs_mle": {
+        "stat": 0.010144,
+        "p": 0.683883
+      },
+      "ks_vs_robust": {
+        "stat": 0.00985,
+        "p": 0.718527
+      },
+      "ks_vs_exp_100": {
+        "stat": 0.020515,
+        "p": 0.030482
+      },
+      "quantiles": {
+        "p1": {
+          "observed": 1.0053,
+          "exp_robust": 0.965816,
+          "exp_100": 1.005034
+        },
+        "p5": {
+          "observed": 5.37,
+          "exp_robust": 4.929179,
+          "exp_100": 5.129329
+        },
+        "p25": {
+          "observed": 28.5725,
+          "exp_robust": 27.645648,
+          "exp_100": 28.768207
+        },
+        "p50": {
+          "observed": 66.61,
+          "exp_robust": 66.61,
+          "exp_100": 69.314718
+        },
+        "p75": {
+          "observed": 133.8625,
+          "exp_robust": 133.22,
+          "exp_100": 138.629436
+        },
+        "p90": {
+          "observed": 228.185,
+          "exp_robust": 221.27363,
+          "exp_100": 230.258509
+        },
+        "p95": {
+          "observed": 292.09,
+          "exp_robust": 287.88363,
+          "exp_100": 299.573227
+        },
+        "p99": {
+          "observed": 429.6209,
+          "exp_robust": 442.547261,
+          "exp_100": 460.517019
+        },
+        "p99.5": {
+          "observed": 494.9239,
+          "exp_robust": 509.157261,
+          "exp_100": 529.831737
+        },
+        "p99.9": {
+          "observed": 659.00873,
+          "exp_robust": 663.820891,
+          "exp_100": 690.775528
+        }
+      }
+    }
+  }
+}
