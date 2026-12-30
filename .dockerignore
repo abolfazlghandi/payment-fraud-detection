@@ -1,0 +1,94 @@
+# Version control & CI
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Python bytecode, caches & build outputs
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**/*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Generated artifacts, data & final output files (mount via -v at runtime)
+artifacts/
+data/
+decisions.csv
+**/*.csv
+**/*.parquet
+**/*.pkl
+**/*.joblib
+
+# Generator binaries (mount bin/fraud_generator.out via -v when needed)
+bin/
+
+# Tests, notebooks & extra documentation (keep README.md for pyproject.toml build)
+tests/
+notebooks/
+**/*.ipynb
+docs/
+*.md
+!README.md
+
+# Reports & LaTeX source/auxiliary files
+report/
+**/*.tex
+**/*.aux
+**/*.log
+**/*.out
+**/*.toc
+**/*.lof
+**/*.lot
+**/*.fls
+**/*.fdb_latexmk
+**/*.synctex.gz
+**/*.bbl
+**/*.blg
+**/*.bcf
+**/*.run.xml
+**/*.nav
+**/*.snm
+**/*.vrb
+**/*.xdv
+**/*.idx
+**/*.ilg
+**/*.ind
+**/*.glo
+**/*.gls
+**/*.ist
+**/*.pdf
+
+# Docker & container orchestration files
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+docker-compose*.yaml
+
+# IDE, editor & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+**/*.swp
+**/*.swo
+**/*~
+tmp/
+temp/
+**/*.bak
