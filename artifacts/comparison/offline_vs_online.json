@@ -1,0 +1,292 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-30T15:39:31.157416+00:00",
+    "script": "scripts/05_compare_offline_online.py",
+    "input_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\data\\raw\\Snapp_Fraud_Risk_team_Task.csv",
+    "input_sha256": "36fd9b74206210ab74cefb71a762d5e16a9e7754428b092cc920e71180bbb530",
+    "offline_decisions_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\offline\\decisions_offline.csv",
+    "offline_audit_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\offline\\scored_transactions.csv",
+    "final_decisions_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\decisions.csv",
+    "config_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\configs\\config.yaml",
+    "python_version": "3.12.16"
+  },
+  "primary_comparison": {
+    "profile": "baseline",
+    "normalization_mode": "baseline",
+    "matched_transactions": 5000,
+    "offline_row_count": 5000,
+    "online_row_count": 5000,
+    "missing_from_online_count": 0,
+    "extra_in_online_count": 0,
+    "agreement_matrix": {
+      "both_true": 46,
+      "both_false": 4954,
+      "only_offline_true": 0,
+      "only_online_true": 0
+    },
+    "offline_flagged_count": 46,
+    "online_flagged_count": 46,
+    "discrepancy_count": 0,
+    "discrepancy_rate_pct": 0.0,
+    "agreement_rate": 1.0,
+    "agreement_rate_pct": 100.0,
+    "expected_chance_agreement": 0.981769,
+    "cohens_kappa": 1.0,
+    "cohens_kappa_interpretation": "exact_agreement",
+    "score_and_reason_parity": {
+      "offline_audit_available": true,
+      "exact_risk_score_matches": 5000,
+      "max_abs_risk_score_diff": 0.0,
+      "exact_triggered_reasons_matches": 5000
+    },
+    "discrepancy_reason_counts": {},
+    "discrepancies_sample_rows_saved": 0,
+    "online_run_summary": {
+      "malformed_rows": 0,
+      "processing_elapsed_seconds": 0.109182,
+      "throughput_tps": 45795.094,
+      "out_of_order_events": 0,
+      "evictions_ttl_total": 0,
+      "evictions_lru_total": 0,
+      "per_signal_counts": {
+        "S1_MAX_CAP_SPIKE": 15,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 15,
+        "S3_MICRO_SPIKE_AMOUNT": 31,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 39,
+        "S6_BURST_VELOCITY_SWITCH": 5,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 32
+      }
+    }
+  },
+  "adaptive_diagnostic": {
+    "profile": "adaptive",
+    "normalization_mode": "online_welford",
+    "matched_transactions": 5000,
+    "offline_row_count": 5000,
+    "online_row_count": 5000,
+    "missing_from_online_count": 0,
+    "extra_in_online_count": 0,
+    "agreement_matrix": {
+      "both_true": 46,
+      "both_false": 4540,
+      "only_offline_true": 0,
+      "only_online_true": 414
+    },
+    "offline_flagged_count": 46,
+    "online_flagged_count": 460,
+    "discrepancy_count": 414,
+    "discrepancy_rate_pct": 8.28,
+    "agreement_rate": 0.9172,
+    "agreement_rate_pct": 91.72,
+    "expected_chance_agreement": 0.900493,
+    "cohens_kappa": 0.167899,
+    "cohens_kappa_interpretation": "slight",
+    "score_and_reason_parity": {
+      "offline_audit_available": true,
+      "exact_risk_score_matches": 4584,
+      "max_abs_risk_score_diff": 100.0,
+      "exact_triggered_reasons_matches": 4566
+    },
+    "discrepancy_reason_counts": {
+      "adaptive_shared_entity_signal_s9": 352,
+      "adaptive_online_zscore_signal_s8": 53,
+      "adaptive_online_zscore_and_shared_entity": 9
+    },
+    "discrepancies_sample_rows_saved": 200,
+    "online_run_summary": {
+      "malformed_rows": 0,
+      "processing_elapsed_seconds": 0.137215,
+      "throughput_tps": 36439.165,
+      "out_of_order_events": 0,
+      "evictions_ttl_total": 0,
+      "evictions_lru_total": 0,
+      "per_signal_counts": {
+        "S1_MAX_CAP_SPIKE": 15,
+        "S2_EXACT_REPEAT_USER_AMOUNT": 15,
+        "S3_MICRO_SPIKE_AMOUNT": 31,
+        "S4_CARD_TEST_FOLLOWUP_24H": 2,
+        "S5_EXTREME_HIGH_TAIL": 39,
+        "S6_BURST_VELOCITY_SWITCH": 5,
+        "S7_HIGH_RISK_CATEGORY_MODIFIER": 32,
+        "S8_ONLINE_AMOUNT_ZSCORE": 77,
+        "S9_SHARED_DEVICE_OR_IP": 368
+      }
+    }
+  },
+  "validation": {
+    "source_offline_decisions": {
+      "file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\offline\\decisions_offline.csv",
+      "passed": true,
+      "checks": [
+        {
+          "check": "file_exists_and_non_empty",
+          "passed": true,
+          "strict": true,
+          "detail": "size_bytes=69985"
+        },
+        {
+          "check": "valid_utf8_no_bom",
+          "passed": true,
+          "strict": true,
+          "detail": "Valid UTF-8 without BOM"
+        },
+        {
+          "check": "exact_header",
+          "passed": true,
+          "strict": true,
+          "detail": "observed='transaction_id,fraud_suspected', expected='transaction_id,fraud_suspected'"
+        },
+        {
+          "check": "exact_two_columns_no_blank_lines",
+          "passed": true,
+          "strict": true,
+          "detail": "bad_col_rows=0 (sample=[]), blank_lines=0"
+        },
+        {
+          "check": "exact_row_count",
+          "passed": true,
+          "strict": true,
+          "detail": "observed=5000, expected_config=5000, input_rows=5000"
+        },
+        {
+          "check": "no_missing_or_nan_values",
+          "passed": true,
+          "strict": true,
+          "detail": "invalid_or_whitespace_rows=0 (sample=[])"
+        },
+        {
+          "check": "no_duplicate_transaction_ids",
+          "passed": true,
+          "strict": true,
+          "detail": "duplicate_id_count=0 (sample=[])"
+        },
+        {
+          "check": "exact_boolean_strings",
+          "passed": true,
+          "strict": true,
+          "detail": "All values strictly in {'True', 'False'}"
+        },
+        {
+          "check": "exact_transaction_id_set_match",
+          "passed": true,
+          "strict": true,
+          "detail": "missing_ids=0 (sample=[]), extra_ids=0 (sample=[])"
+        },
+        {
+          "check": "matches_input_row_order",
+          "passed": true,
+          "strict": false,
+          "detail": "Exact original CSV row order preserved"
+        },
+        {
+          "check": "line_endings_info",
+          "passed": true,
+          "strict": false,
+          "detail": "line_endings=LF (lf_only=5001, crlf=0)"
+        }
+      ],
+      "summary": {
+        "file_size_bytes": 69985,
+        "sha256": "b57054f8da624b639ded5a83c42a8583b717e75622f5b77f62effe2b18d3455b",
+        "data_rows": 5000,
+        "unique_transaction_ids": 5000,
+        "flagged_count": 46,
+        "unflagged_count": 4954,
+        "flagged_rate_pct": 0.92,
+        "line_endings": "LF",
+        "matches_input_row_order": true
+      }
+    },
+    "copied_to_final": true,
+    "sha256_matches_source": true,
+    "final_decisions": {
+      "file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\decisions.csv",
+      "passed": true,
+      "checks": [
+        {
+          "check": "file_exists_and_non_empty",
+          "passed": true,
+          "strict": true,
+          "detail": "size_bytes=69985"
+        },
+        {
+          "check": "valid_utf8_no_bom",
+          "passed": true,
+          "strict": true,
+          "detail": "Valid UTF-8 without BOM"
+        },
+        {
+          "check": "exact_header",
+          "passed": true,
+          "strict": true,
+          "detail": "observed='transaction_id,fraud_suspected', expected='transaction_id,fraud_suspected'"
+        },
+        {
+          "check": "exact_two_columns_no_blank_lines",
+          "passed": true,
+          "strict": true,
+          "detail": "bad_col_rows=0 (sample=[]), blank_lines=0"
+        },
+        {
+          "check": "exact_row_count",
+          "passed": true,
+          "strict": true,
+          "detail": "observed=5000, expected_config=5000, input_rows=5000"
+        },
+        {
+          "check": "no_missing_or_nan_values",
+          "passed": true,
+          "strict": true,
+          "detail": "invalid_or_whitespace_rows=0 (sample=[])"
+        },
+        {
+          "check": "no_duplicate_transaction_ids",
+          "passed": true,
+          "strict": true,
+          "detail": "duplicate_id_count=0 (sample=[])"
+        },
+        {
+          "check": "exact_boolean_strings",
+          "passed": true,
+          "strict": true,
+          "detail": "All values strictly in {'True', 'False'}"
+        },
+        {
+          "check": "exact_transaction_id_set_match",
+          "passed": true,
+          "strict": true,
+          "detail": "missing_ids=0 (sample=[]), extra_ids=0 (sample=[])"
+        },
+        {
+          "check": "matches_input_row_order",
+          "passed": true,
+          "strict": false,
+          "detail": "Exact original CSV row order preserved"
+        },
+        {
+          "check": "line_endings_info",
+          "passed": true,
+          "strict": false,
+          "detail": "line_endings=LF (lf_only=5001, crlf=0)"
+        }
+      ],
+      "summary": {
+        "file_size_bytes": 69985,
+        "sha256": "b57054f8da624b639ded5a83c42a8583b717e75622f5b77f62effe2b18d3455b",
+        "data_rows": 5000,
+        "unique_transaction_ids": 5000,
+        "flagged_count": 46,
+        "unflagged_count": 4954,
+        "flagged_rate_pct": 0.92,
+        "line_endings": "LF",
+        "matches_input_row_order": true
+      }
+    }
+  },
+  "generated_files": [
+    "offline_vs_online.json",
+    "discrepancies_sample.csv",
+    "discrepancies_adaptive_sample.csv"
+  ]
+}
