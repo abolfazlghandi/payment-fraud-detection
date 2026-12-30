@@ -163,6 +163,7 @@ def run_scenario(
     out_dir: Path,
     seed: int,
     use_seed: bool,
+    profile: str | None,
     flush_every: int | None,
     normalization_mode: str | None,
     sample_interval_s: float,
@@ -191,6 +192,8 @@ def run_scenario(
         "WARNING",
         "--quiet-metrics",
     ]
+    if profile is not None:
+        det_cmd.extend(["--profile", profile])
     if flush_every is not None:
         det_cmd.extend(["--flush-every", str(flush_every)])
     if normalization_mode is not None:
@@ -365,8 +368,12 @@ def run_scenario(
             float(rss_peak or 0.0),
         )
 
+    cfg_sum = det_metrics.get("config_summary", {})
+    mem_sum = det_metrics.get("memory_mb", {})
     row: dict[str, Any] = {
         "scenario": scenario.name,
+        "profile": cfg_sum.get("profile", profile or "baseline"),
+        "normalization_mode": cfg_sum.get("normalization_mode"),
         "status": "ok" if ok else "failed",
         "gen_returncode": gen_rc,
         "det_returncode": det_rc,
@@ -397,7 +404,9 @@ def run_scenario(
         "rss_peak_mb": rss_peak,
         "rss_end_mb": rss_end,
         "rss_growth_mb": rss_growth,
-        "os_peak_wset_mb": det_metrics.get("memory_mb", {}).get("os_peak_wset_mb"),
+        "det_rss_start_mb": mem_sum.get("rss_start_mb"),
+        "det_rss_growth_mb": mem_sum.get("rss_growth_mb"),
+        "os_peak_wset_mb": mem_sum.get("os_peak_wset_mb"),
         "active_users_end": st.get("active_users"),
         "active_devices_end": st.get("active_devices"),
         "active_ips_end": st.get("active_ips"),
@@ -599,6 +608,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Optional --flush-every override passed to the detector.",
     )
     parser.add_argument(
+        "--profile",
+        type=str,
+        choices=("baseline", "adaptive"),
+        default=None,
+        help="Optional --profile override passed to the detector (baseline or adaptive).",
+    )
+    parser.add_argument(
         "--normalization-mode",
         type=str,
         choices=("baseline", "online_welford"),
@@ -670,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=out_dir,
             seed=args.seed,
             use_seed=not args.no_seed,
+            profile=args.profile,
             flush_every=args.flush_every,
             normalization_mode=args.normalization_mode,
             sample_interval_s=sample_interval,
@@ -689,6 +706,7 @@ def main(argv: list[str] | None = None) -> int:
             "generator_path": str(generator_path),
             "detector_base_cmd": detector_base_cmd,
             "config_file": str(cfg_path),
+            "profile": args.profile or cfg.streaming.profile,
             "seed": args.seed if not args.no_seed else None,
             "quick_mode": args.quick,
             "python_version": platform.python_version(),

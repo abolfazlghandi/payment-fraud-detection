@@ -98,6 +98,22 @@ def _count_in_window(queue: deque[float], cutoff: float, upper: float) -> int:
     return count
 
 
+def _count_prior_and_distinct_users(
+    user_last_seen: OrderedDict[str, float],
+    current_user: str,
+    cutoff: float,
+    upper: float | None,
+) -> tuple[int, int]:
+    """Return ``(prior_distinct_users, distinct_users_including_current)``."""
+    if upper is None:
+        prior = len(user_last_seen)
+        return prior, prior if current_user in user_last_seen else prior + 1
+    prior = sum(1 for seen_ts in user_last_seen.values() if cutoff <= seen_ts <= upper)
+    self_seen = user_last_seen.get(current_user)
+    self_in_win = self_seen is not None and cutoff <= self_seen <= upper
+    return prior, prior if self_in_win else prior + 1
+
+
 class UserState:
     """Compact bounded-window state retained for a single ``user_id``."""
 
@@ -136,18 +152,23 @@ class UserState:
 class DeviceState:
     """Compact bounded-window state retained for a single ``device_id``."""
 
-    __slots__ = ("last_country", "last_ts", "micro_times", "tx_times")
+    __slots__ = ("last_country", "last_ts", "micro_times", "tx_times", "user_last_seen")
 
     def __init__(self, ts_sec: float, country: str, max_events: int) -> None:
         self.last_ts: float = ts_sec
         self.last_country: str = country
         self.tx_times: deque[float] = deque(maxlen=max_events)
         self.micro_times: deque[float] = deque(maxlen=max_events)
+        self.user_last_seen: OrderedDict[str, float] = OrderedDict()
 
-    def prune(self, long_cutoff: float) -> None:
-        """Evict expired timestamps from all per-device queues."""
+    def prune(self, long_cutoff: float, day_cutoff: float) -> None:
+        """Evict expired timestamps and stale user links from per-device queues."""
         _prune_deque(self.tx_times, long_cutoff)
         _prune_deque(self.micro_times, long_cutoff)
+        if self.user_last_seen:
+            stale = [uid for uid, seen_ts in self.user_last_seen.items() if seen_ts < day_cutoff]
+            for uid in stale:
+                del self.user_last_seen[uid]
 
 
 class IpState:
@@ -356,20 +377,29 @@ class StreamingStateStore:
                 d_1h = _count_in_window(d_state.tx_times, c_1h, ts_sec)
                 d_7d = _count_in_window(d_state.tx_times, c_7d, ts_sec)
                 d_micro_24h = _count_in_window(d_state.micro_times, c_ct, ts_sec)
+                d_prior_users_24h, d_distinct_users_24h = _count_prior_and_distinct_users(
+                    d_state.user_last_seen, user_id, c_24h, ts_sec
+                )
             else:
-                d_state.prune(c_7d)
+                d_state.prune(c_7d, c_24h)
                 d_gap = ts_sec - d_state.last_ts
                 d_sw = country != d_state.last_country
                 d_1h = _count_since(d_state.tx_times, c_1h)
                 d_7d = len(d_state.tx_times)
                 d_micro_24h = _count_since(d_state.micro_times, c_ct)
+                d_prior_users_24h, d_distinct_users_24h = _count_prior_and_distinct_users(
+                    d_state.user_last_seen, user_id, c_24h, None
+                )
         else:
             d_gap = None
             d_sw = False
             d_1h = d_7d = d_micro_24h = 0
+            d_prior_users_24h = 0
+            d_distinct_users_24h = 1
 
         # --- 3. Query prior IP state (optional, bounded) ---
         ip_1h = ip_24h = ip_users_24h = 0
+        ip_distinct_users_24h = 1 if (self.track_ips and ip_address) else 0
         ip_state: IpState | None = None
         if self.track_ips and ip_address:
             ip_state = self._ips.get(ip_address)
@@ -379,16 +409,16 @@ class StreamingStateStore:
                     is_ooo = True
                     ip_1h = _count_in_window(ip_state.tx_times, c_1h, ts_sec)
                     ip_24h = _count_in_window(ip_state.tx_times, c_24h, ts_sec)
-                    ip_users_24h = sum(
-                        1
-                        for seen_ts in ip_state.user_last_seen.values()
-                        if c_24h <= seen_ts <= ts_sec
+                    ip_users_24h, ip_distinct_users_24h = _count_prior_and_distinct_users(
+                        ip_state.user_last_seen, user_id, c_24h, ts_sec
                     )
                 else:
                     ip_state.prune(c_24h)
                     ip_1h = _count_since(ip_state.tx_times, c_1h)
                     ip_24h = len(ip_state.tx_times)
-                    ip_users_24h = len(ip_state.user_last_seen)
+                    ip_users_24h, ip_distinct_users_24h = _count_prior_and_distinct_users(
+                        ip_state.user_last_seen, user_id, c_24h, None
+                    )
 
         # --- 4. Online normalization (strictly causal pre-update z-score) ---
         online_z: float | None = None
@@ -458,6 +488,12 @@ class StreamingStateStore:
             d_state.tx_times.append(ts_sec)
         if is_micro_amount and (not d_state.micro_times or ts_sec >= d_state.micro_times[-1]):
             d_state.micro_times.append(ts_sec)
+        prev_dev_seen = d_state.user_last_seen.get(user_id)
+        if prev_dev_seen is None or ts_sec >= prev_dev_seen:
+            d_state.user_last_seen[user_id] = ts_sec
+            d_state.user_last_seen.move_to_end(user_id)
+            if len(d_state.user_last_seen) > max_ev:
+                d_state.user_last_seen.popitem(last=False)
 
         # --- 7. Update IP state AFTER extraction ---
         if self.track_ips and ip_address:
@@ -501,7 +537,10 @@ class StreamingStateStore:
             "is_out_of_order_event": is_ooo,
             "ip_prior_tx_count_1h": ip_1h,
             "ip_prior_tx_count_24h": ip_24h,
+            "device_prior_distinct_users_24h": d_prior_users_24h,
+            "device_distinct_users_24h": d_distinct_users_24h,
             "ip_prior_distinct_users_24h": ip_users_24h,
+            "ip_distinct_users_24h": ip_distinct_users_24h,
             "online_amount_zscore": online_z,
         }
 

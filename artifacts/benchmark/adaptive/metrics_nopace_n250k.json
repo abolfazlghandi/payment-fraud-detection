@@ -1,0 +1,121 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-30T15:05:17.314188+00:00",
+    "python_version": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pid": 15624,
+    "broken_pipe": false
+  },
+  "config_summary": {
+    "profile": "adaptive",
+    "decision_threshold": 60.0,
+    "medium_threshold": 30.0,
+    "normalization_mode": "online_welford",
+    "baseline_scale": 96.1,
+    "baseline_artifact": null,
+    "state_ttl_seconds": 604800.0,
+    "cleanup_interval_events": 10000,
+    "max_entities_per_index": 500000,
+    "max_events_per_entity": 200,
+    "track_ips": true,
+    "flush_every_n": 1
+  },
+  "throughput": {
+    "decisions_produced": 250000,
+    "flagged_count": 185,
+    "flagged_rate_pct": 0.074,
+    "unflagged_count": 249815,
+    "malformed_rows": 0,
+    "duplicate_header_rows": 0,
+    "total_amount": 38841504.94,
+    "total_flagged_amount": 72969.51,
+    "processing_elapsed_seconds": 9.577936,
+    "wall_elapsed_seconds": 9.578043,
+    "throughput_tps": 26101.656,
+    "wall_throughput_tps": 26101.367
+  },
+  "latency": {
+    "total_measured": 250000,
+    "sample_size": 100000,
+    "min_us": 16.6,
+    "mean_us": 34.796,
+    "p50_us": 30.6,
+    "p95_us": 43.7,
+    "p99_us": 66.1,
+    "p99_9_us": 113.0,
+    "max_us": 252994.7
+  },
+  "memory_mb": {
+    "rss_start_mb": 74.305,
+    "rss_peak_sampled_mb": 427.555,
+    "rss_end_mb": 427.555,
+    "rss_growth_mb": 353.25,
+    "os_peak_wset_mb": 427.555
+  },
+  "state": {
+    "events_seen": 250000,
+    "out_of_order_events": 0,
+    "late_events": 0,
+    "watermark_ts_epoch": 1754899824.9975,
+    "cleanup_runs": 25,
+    "active_users": 20125,
+    "active_devices": 20025,
+    "active_ips": 20025,
+    "peak_users": 20125,
+    "peak_devices": 20025,
+    "peak_ips": 20025,
+    "evictions_ttl": {
+      "users": 0,
+      "devices": 0,
+      "ips": 0,
+      "total": 0
+    },
+    "evictions_lru": {
+      "users": 0,
+      "devices": 0,
+      "ips": 0,
+      "total": 0
+    },
+    "normalization_mode": "online_welford",
+    "baseline_scale": 96.1,
+    "global_welford": {
+      "count": 250000,
+      "mean": 155.36602,
+      "std": 86.999469,
+      "min": 5.0,
+      "max": 548.84
+    },
+    "tracked_welford_categories": 6
+  },
+  "signals": {
+    "risk_tier_counts": {
+      "HIGH": 185,
+      "MEDIUM": 0,
+      "LOW": 249815
+    },
+    "per_signal_counts": {
+      "S1_MAX_CAP_SPIKE": 0,
+      "S2_EXACT_REPEAT_USER_AMOUNT": 60,
+      "S3_MICRO_SPIKE_AMOUNT": 0,
+      "S4_CARD_TEST_FOLLOWUP_24H": 0,
+      "S5_EXTREME_HIGH_TAIL": 70,
+      "S6_BURST_VELOCITY_SWITCH": 0,
+      "S7_HIGH_RISK_CATEGORY_MODIFIER": 70,
+      "S8_ONLINE_AMOUNT_ZSCORE": 125,
+      "S9_SHARED_DEVICE_OR_IP": 100
+    }
+  },
+  "schema_drift": {
+    "timestamps_with_microseconds": 250000,
+    "timestamps_without_microseconds": 0,
+    "unseen_category_rows": 82922,
+    "unseen_categories_top": {
+      "travel": 41565,
+      "restaurants": 41357
+    },
+    "unseen_country_rows": 0,
+    "unseen_countries_top": {},
+    "unseen_currency_rows": 0,
+    "unseen_currencies_top": {}
+  }
+}

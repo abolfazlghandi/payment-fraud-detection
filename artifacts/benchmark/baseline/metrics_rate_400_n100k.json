@@ -1,0 +1,113 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-30T14:55:56.881911+00:00",
+    "python_version": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pid": 23112,
+    "broken_pipe": false
+  },
+  "config_summary": {
+    "profile": "baseline",
+    "decision_threshold": 60.0,
+    "medium_threshold": 30.0,
+    "normalization_mode": "baseline",
+    "baseline_scale": 96.1,
+    "baseline_artifact": "C:/Users/ASUS/Desktop/snapp-fraud-risk/artifacts/offline/scoring_summary.json",
+    "state_ttl_seconds": 604800.0,
+    "cleanup_interval_events": 10000,
+    "max_entities_per_index": 500000,
+    "max_events_per_entity": 200,
+    "track_ips": true,
+    "flush_every_n": 1
+  },
+  "throughput": {
+    "decisions_produced": 100000,
+    "flagged_count": 13,
+    "flagged_rate_pct": 0.013,
+    "unflagged_count": 99987,
+    "malformed_rows": 0,
+    "duplicate_header_rows": 0,
+    "total_amount": 15554285.72,
+    "total_flagged_amount": 1851.14,
+    "processing_elapsed_seconds": 249.369967,
+    "wall_elapsed_seconds": 249.3707,
+    "throughput_tps": 401.011,
+    "wall_throughput_tps": 401.009
+  },
+  "latency": {
+    "total_measured": 100000,
+    "sample_size": 100000,
+    "min_us": 14.8,
+    "mean_us": 51.3,
+    "p50_us": 31.0,
+    "p95_us": 149.8,
+    "p99_us": 197.6,
+    "p99_9_us": 279.203,
+    "max_us": 97096.3
+  },
+  "memory_mb": {
+    "rss_start_mb": 74.426,
+    "rss_peak_sampled_mb": 288.387,
+    "rss_end_mb": 288.387,
+    "rss_growth_mb": 213.961,
+    "os_peak_wset_mb": 288.387
+  },
+  "state": {
+    "events_seen": 100000,
+    "out_of_order_events": 0,
+    "late_events": 0,
+    "watermark_ts_epoch": 1754899449.9975,
+    "cleanup_runs": 10,
+    "active_users": 19896,
+    "active_devices": 19856,
+    "active_ips": 19856,
+    "peak_users": 19896,
+    "peak_devices": 19856,
+    "peak_ips": 19856,
+    "evictions_ttl": {
+      "users": 0,
+      "devices": 0,
+      "ips": 0,
+      "total": 0
+    },
+    "evictions_lru": {
+      "users": 0,
+      "devices": 0,
+      "ips": 0,
+      "total": 0
+    },
+    "normalization_mode": "baseline",
+    "baseline_scale": 96.1,
+    "global_welford": null,
+    "tracked_welford_categories": 0
+  },
+  "signals": {
+    "risk_tier_counts": {
+      "HIGH": 13,
+      "MEDIUM": 33,
+      "LOW": 99954
+    },
+    "per_signal_counts": {
+      "S1_MAX_CAP_SPIKE": 0,
+      "S2_EXACT_REPEAT_USER_AMOUNT": 13,
+      "S3_MICRO_SPIKE_AMOUNT": 0,
+      "S4_CARD_TEST_FOLLOWUP_24H": 0,
+      "S5_EXTREME_HIGH_TAIL": 33,
+      "S6_BURST_VELOCITY_SWITCH": 0,
+      "S7_HIGH_RISK_CATEGORY_MODIFIER": 33
+    }
+  },
+  "schema_drift": {
+    "timestamps_with_microseconds": 100000,
+    "timestamps_without_microseconds": 0,
+    "unseen_category_rows": 33434,
+    "unseen_categories_top": {
+      "travel": 16827,
+      "restaurants": 16607
+    },
+    "unseen_country_rows": 0,
+    "unseen_countries_top": {},
+    "unseen_currency_rows": 0,
+    "unseen_currencies_top": {}
+  }
+}

@@ -10,12 +10,14 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
 
 from fraud_detection.config import ScoringConfig
+
+ScoringProfile = Literal["baseline", "adaptive"]
 
 SIGNAL_NAMES: tuple[str, ...] = (
     "S1_MAX_CAP_SPIKE",
@@ -26,6 +28,18 @@ SIGNAL_NAMES: tuple[str, ...] = (
     "S6_BURST_VELOCITY_SWITCH",
     "S7_HIGH_RISK_CATEGORY_MODIFIER",
 )
+
+ADAPTIVE_SIGNAL_NAMES: tuple[str, ...] = (
+    "S8_ONLINE_AMOUNT_ZSCORE",
+    "S9_SHARED_DEVICE_OR_IP",
+)
+
+ALL_SIGNAL_NAMES: tuple[str, ...] = (*SIGNAL_NAMES, *ADAPTIVE_SIGNAL_NAMES)
+
+
+def active_signal_names(profile: ScoringProfile = "baseline") -> tuple[str, ...]:
+    """Return ordered signal names evaluated for the selected scoring profile."""
+    return ALL_SIGNAL_NAMES if profile == "adaptive" else SIGNAL_NAMES
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +73,8 @@ def score_transaction_features(
     features: Mapping[str, Any],
     cfg: ScoringConfig,
     amount: float | None = None,
+    *,
+    profile: ScoringProfile = "baseline",
 ) -> ScoreResult:
     """Evaluate all calibrated risk signals and return a ``ScoreResult``."""
     amt = float(amount) if amount is not None else float(features["amount_cents"]) / 100.0
@@ -106,8 +122,28 @@ def score_transaction_features(
         "S7_HIGH_RISK_CATEGORY_MODIFIER": w.s7_high_risk_category_modifier,
     }
 
+    names = SIGNAL_NAMES
+    if profile == "adaptive":
+        names = ALL_SIGNAL_NAMES
+        ad = cfg.adaptive
+        raw_z = features.get("online_amount_zscore")
+        z_val = float(raw_z) if raw_z is not None else math.nan
+        s8 = (
+            ad.enable_s8_online_zscore
+            and math.isfinite(z_val)
+            and z_val >= ad.online_zscore_threshold
+        )
+        dev_users = int(features.get("device_distinct_users_24h") or 0)
+        ip_users = int(features.get("ip_distinct_users_24h") or 0)
+        min_users = ad.shared_entity_min_distinct_users
+        s9 = ad.enable_s9_shared_device_or_ip and (dev_users >= min_users or ip_users >= min_users)
+        flags["S8_ONLINE_AMOUNT_ZSCORE"] = s8
+        flags["S9_SHARED_DEVICE_OR_IP"] = s9
+        weight_map["S8_ONLINE_AMOUNT_ZSCORE"] = w.s8_online_amount_zscore
+        weight_map["S9_SHARED_DEVICE_OR_IP"] = w.s9_shared_device_or_ip
+
     sub_scores: dict[str, float] = {
-        name: (weight_map[name] if flags[name] else 0.0) for name in SIGNAL_NAMES
+        name: (weight_map[name] if flags[name] else 0.0) for name in names
     }
     raw_score = float(sum(sub_scores.values()))
     risk_score = min(max(raw_score, cfg.score_min), cfg.score_max)
@@ -122,7 +158,7 @@ def score_transaction_features(
         tier = "LOW"
         fraud_suspected = False
 
-    reasons = tuple(name for name in SIGNAL_NAMES if flags[name])
+    reasons = tuple(name for name in names if flags[name])
     return ScoreResult(
         raw_score=raw_score,
         risk_score=risk_score,

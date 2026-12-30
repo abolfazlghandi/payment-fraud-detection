@@ -162,6 +162,17 @@ class ScoringWeightsConfig(StrictBaseModel):
     s7_high_risk_category_modifier: float = Field(
         default=5.0, alias="S7_HIGH_RISK_CATEGORY_MODIFIER", ge=0.0
     )
+    s8_online_amount_zscore: float = Field(default=60.0, alias="S8_ONLINE_AMOUNT_ZSCORE", ge=0.0)
+    s9_shared_device_or_ip: float = Field(default=65.0, alias="S9_SHARED_DEVICE_OR_IP", ge=0.0)
+
+
+class AdaptiveScoringConfig(StrictBaseModel):
+    """Optional generalizable signals enabled under ``profile='adaptive'``."""
+
+    enable_s8_online_zscore: bool = True
+    enable_s9_shared_device_or_ip: bool = True
+    online_zscore_threshold: float = Field(default=3.0, gt=0.0)
+    shared_entity_min_distinct_users: int = Field(default=2, ge=2)
 
 
 class ScoringConfig(StrictBaseModel):
@@ -186,6 +197,7 @@ class ScoringConfig(StrictBaseModel):
     high_risk_categories: tuple[str, ...]
     excluded_features: tuple[str, ...] = ()
     signal_weights: ScoringWeightsConfig = Field(default_factory=ScoringWeightsConfig)
+    adaptive: AdaptiveScoringConfig = Field(default_factory=AdaptiveScoringConfig)
     sensitivity_thresholds: tuple[float, ...]
     case_study_target_pairs: int = Field(default=8, ge=1, le=50)
 
@@ -221,6 +233,7 @@ class BenchmarkDefaultsConfig(StrictBaseModel):
 class StreamingConfig(StrictBaseModel):
     """Bounded-memory streaming state and execution parameters."""
 
+    profile: Literal["baseline", "adaptive"] = "baseline"
     state_ttl_seconds: int = Field(default=604800, gt=0)
     cleanup_interval_events: int = Field(default=10000, gt=0)
     max_entities_per_index: int = Field(default=500000, gt=0)

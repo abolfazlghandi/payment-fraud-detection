@@ -154,6 +154,13 @@ scoring:
     S5_EXTREME_HIGH_TAIL: 25.0
     S6_BURST_VELOCITY_SWITCH: 20.0
     S7_HIGH_RISK_CATEGORY_MODIFIER: 5.0
+    S8_ONLINE_AMOUNT_ZSCORE: 60.0
+    S9_SHARED_DEVICE_OR_IP: 65.0
+  adaptive:
+    enable_s8_online_zscore: true
+    enable_s9_shared_device_or_ip: true
+    online_zscore_threshold: 3.0
+    shared_entity_min_distinct_users: 2
   sensitivity_thresholds:
     - 0.0
     - 10.0
@@ -181,6 +188,7 @@ graph:
   min_component_size: 3
 
 streaming:
+  profile: "baseline"
   state_ttl_seconds: 604800
   cleanup_interval_events: 10000
   max_entities_per_index: 500000

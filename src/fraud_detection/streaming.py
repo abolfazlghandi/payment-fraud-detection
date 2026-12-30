@@ -31,7 +31,12 @@ import psutil
 
 from fraud_detection.config import AppConfig, ScoringConfig, load_config
 from fraud_detection.io_utils import ensure_dir, resolve_path, setup_logging
-from fraud_detection.scoring import SIGNAL_NAMES, ScoreResult, score_transaction_features
+from fraud_detection.scoring import (
+    ScoreResult,
+    ScoringProfile,
+    active_signal_names,
+    score_transaction_features,
+)
 from fraud_detection.state import StreamingStateStore
 
 KNOWN_CATEGORIES: frozenset[str] = frozenset(
@@ -88,10 +93,12 @@ def _current_rss_mb(proc: psutil.Process) -> float:
     return float(proc.memory_info().rss) / (1024.0 * 1024.0)
 
 
-def _load_baseline_scale(cfg: AppConfig, logger: logging.Logger) -> tuple[float, str | None]:
+def _load_baseline_scale(
+    cfg: AppConfig, logger: logging.Logger, normalization_mode: str
+) -> tuple[float, str | None]:
     """Resolve baseline exponential scale from offline artifact or config fallback."""
     scale = float(cfg.scoring.robust_exp_scale)
-    if cfg.streaming.normalization_mode != "baseline":
+    if normalization_mode != "baseline":
         return scale, None
     raw_path = cfg.streaming.baseline_stats_path
     if not raw_path:
@@ -201,6 +208,7 @@ class StreamingDetector:
         cfg: AppConfig,
         *,
         scoring_cfg: ScoringConfig | None = None,
+        profile: ScoringProfile | None = None,
         normalization_mode: str | None = None,
         baseline_scale: float | None = None,
         baseline_artifact: str | None = None,
@@ -213,9 +221,23 @@ class StreamingDetector:
 
         s_cfg = cfg.streaming
         sc_cfg = self.scoring_cfg
-        self.normalization_mode = (
-            normalization_mode if normalization_mode is not None else s_cfg.normalization_mode
-        )
+        self.profile: ScoringProfile = profile if profile is not None else s_cfg.profile
+        if normalization_mode is not None:
+            self.normalization_mode = normalization_mode
+            if (
+                self.profile == "adaptive"
+                and self.normalization_mode != "online_welford"
+                and sc_cfg.adaptive.enable_s8_online_zscore
+            ):
+                self.logger.warning(
+                    "Adaptive profile running with normalization_mode=%s; "
+                    "S8_ONLINE_AMOUNT_ZSCORE requires online_welford and will stay inactive.",
+                    self.normalization_mode,
+                )
+        elif self.profile == "adaptive":
+            self.normalization_mode = "online_welford"
+        else:
+            self.normalization_mode = s_cfg.normalization_mode
         self.baseline_scale = (
             float(baseline_scale) if baseline_scale is not None else float(sc_cfg.robust_exp_scale)
         )
@@ -274,7 +296,7 @@ class StreamingDetector:
         self.unseen_country_rows: int = 0
         self.unseen_currency_rows: int = 0
 
-        self.per_signal_counts: dict[str, int] = dict.fromkeys(SIGNAL_NAMES, 0)
+        self.per_signal_counts: dict[str, int] = dict.fromkeys(active_signal_names(self.profile), 0)
         self.risk_tier_counts: dict[str, int] = {"HIGH": 0, "MEDIUM": 0, "LOW": 0}
 
     def _log_malformed(self, line_num: int, reason: str, preview: str) -> None:
@@ -347,7 +369,9 @@ class StreamingDetector:
         features["is_extreme_tail"] = is_tail
         features["is_high_risk_category"] = is_hr_cat
 
-        result = score_transaction_features(features, self.scoring_cfg, amount=amount)
+        result = score_transaction_features(
+            features, self.scoring_cfg, amount=amount, profile=self.profile
+        )
         return result, features
 
     def _sample_rss(self) -> float:
@@ -399,7 +423,6 @@ class StreamingDetector:
                 processing_elapsed_s=0.0,
                 broken_pipe=broken_pipe,
             )
-
         i_tx = col_map[sc.id_column]
         i_user = col_map[sc.user_column]
         i_amt = col_map[sc.amount_column]
@@ -428,6 +451,8 @@ class StreamingDetector:
                     "user_gap_seconds",
                     "user_prior_same_amount_count_7d",
                     "is_out_of_order_event",
+                    "device_distinct_users_24h",
+                    "ip_distinct_users_24h",
                     "online_amount_zscore",
                 ]
             )
@@ -530,6 +555,8 @@ class StreamingDetector:
                         features.get("user_gap_seconds"),
                         features.get("user_prior_same_amount_count_7d"),
                         features.get("is_out_of_order_event"),
+                        features.get("device_distinct_users_24h"),
+                        features.get("ip_distinct_users_24h"),
                         features.get("online_amount_zscore"),
                     ]
                 )
@@ -600,6 +627,7 @@ class StreamingDetector:
                 "broken_pipe": broken_pipe,
             },
             "config_summary": {
+                "profile": self.profile,
                 "decision_threshold": self.scoring_cfg.decision_threshold,
                 "medium_threshold": self.scoring_cfg.medium_threshold,
                 "normalization_mode": self.normalization_mode,
@@ -699,6 +727,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Flush stdout every N decisions (default: streaming.flush_every_n in config).",
     )
     parser.add_argument(
+        "--profile",
+        type=str,
+        choices=("baseline", "adaptive"),
+        default=None,
+        help="Scoring profile: baseline (offline parity) or adaptive (adds S8/S9).",
+    )
+    parser.add_argument(
         "--normalization-mode",
         type=str,
         choices=("baseline", "online_welford"),
@@ -740,10 +775,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.threshold is not None:
         scoring_cfg = scoring_cfg.model_copy(update={"decision_threshold": float(args.threshold)})
 
-    baseline_scale, baseline_artifact = _load_baseline_scale(cfg, logger)
+    eff_profile: ScoringProfile = (
+        "adaptive"
+        if (
+            args.profile == "adaptive"
+            or (args.profile is None and cfg.streaming.profile == "adaptive")
+        )
+        else "baseline"
+    )
+    eff_norm = (
+        str(args.normalization_mode)
+        if args.normalization_mode is not None
+        else ("online_welford" if eff_profile == "adaptive" else cfg.streaming.normalization_mode)
+    )
+    baseline_scale, baseline_artifact = _load_baseline_scale(cfg, logger, eff_norm)
     detector = StreamingDetector(
         cfg,
         scoring_cfg=scoring_cfg,
+        profile=eff_profile,
         normalization_mode=args.normalization_mode,
         baseline_scale=baseline_scale,
         baseline_artifact=baseline_artifact,
@@ -770,7 +819,11 @@ def main(argv: list[str] | None = None) -> int:
             out_stream: TextIO = out_handle
         else:
             if isinstance(sys.stdout, io.TextIOWrapper):
-                sys.stdout.reconfigure(encoding="utf-8", newline="\n", line_buffering=True)
+                sys.stdout.reconfigure(
+                    encoding="utf-8",
+                    newline="\n",
+                    line_buffering=(detector.flush_every_n == 1),
+                )
             out_stream = sys.stdout
 
         if args.audit_out is not None:
