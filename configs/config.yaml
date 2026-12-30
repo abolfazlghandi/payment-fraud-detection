@@ -14,6 +14,7 @@ paths:
   decisions_dir: "artifacts/decisions"
   examples_dir: "artifacts/examples"
   figures_dir: "artifacts/figures"
+  benchmark_dir: "artifacts/benchmark"
   benchmarks_dir: "artifacts/benchmarks"
   report_dir: "report"
   batch_decisions_file: "artifacts/offline/decisions_offline.csv"
@@ -187,7 +188,12 @@ streaming:
   out_of_order_tolerance_seconds: 300
   flush_every_n: 1
   metrics_interval_events: 10000
+  track_ips: true
+  normalization_mode: "baseline"
+  baseline_stats_path: "artifacts/offline/scoring_summary.json"
+  welford_min_samples: 100
+  latency_sample_size: 100000
   benchmark_defaults:
     count: 100000
     rate: 400
-    memory_sample_interval_seconds: 0.5
+    memory_sample_interval_seconds: 0.2

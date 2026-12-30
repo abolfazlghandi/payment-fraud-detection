@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fraud-detector = "fraud_detection.streaming.runner:main"
+fraud-detector = "fraud_detection.streaming:main"
 
 [dependency-groups]
 dev = [

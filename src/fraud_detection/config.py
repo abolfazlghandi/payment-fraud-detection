@@ -37,6 +37,7 @@ class PathsConfig(StrictBaseModel):
     decisions_dir: str = "artifacts/decisions"
     examples_dir: str = "artifacts/examples"
     figures_dir: str = "artifacts/figures"
+    benchmark_dir: str = "artifacts/benchmark"
     benchmarks_dir: str = "artifacts/benchmarks"
     report_dir: str = "report"
     batch_decisions_file: str = "artifacts/offline/decisions_offline.csv"
@@ -226,7 +227,12 @@ class StreamingConfig(StrictBaseModel):
     max_events_per_entity_window: int = Field(default=200, gt=0)
     out_of_order_tolerance_seconds: int = Field(default=300, ge=0)
     flush_every_n: int = Field(default=1, gt=0)
-    metrics_interval_events: int = Field(default=10000, gt=0)
+    metrics_interval_events: int = Field(default=0, ge=0)
+    track_ips: bool = True
+    normalization_mode: Literal["baseline", "online_welford"] = "baseline"
+    baseline_stats_path: str | None = "artifacts/offline/scoring_summary.json"
+    welford_min_samples: int = Field(default=100, ge=2)
+    latency_sample_size: int = Field(default=100000, gt=0)
     benchmark_defaults: BenchmarkDefaultsConfig = Field(default_factory=BenchmarkDefaultsConfig)
 
 
