@@ -9,7 +9,8 @@ End-to-end **unsupervised offline investigation** and **low-latency, bounded-sta
 - **Important Note:** Neither dataset contains fraud labels (`ground truth`). Any flagged percentage is a **review queue rate**, not detection accuracy or fraud prevalence.
 - **Key Deliverables:**
   - [`docs/task_specification.pdf`](docs/task_specification.pdf) — Official assessment brief.
-  - [`report/main.pdf`](report/main.pdf) — Complete 26-section Persian technical report (compiled with XeLaTeX).
+  - [`report/technical_overview.pdf`](report/technical_overview.pdf) — Standalone technical overview & analysis report.
+  - [`report/main.pdf`](report/main.pdf) — Full detailed Persian technical report with all statistical tests, exact counts/denominators, and 23 figures (compiled with XeLaTeX).
   - `artifacts/decisions/decisions.csv` — Validated offline predictions (`transaction_id,fraud_suspected`, 5,000 rows, `True`/`False`).
   - `fraud-detector` — CLI streaming engine (`fraud_detection.streaming:main`) plus `Dockerfile`.
 
@@ -40,8 +41,10 @@ payment-fraud-detection/
 ├── docs/
 │   └── task_specification.pdf               # Assessment task specification
 ├── report/
-│   ├── main.pdf                             # Compiled final technical report
-│   ├── main.tex                             # XeLaTeX preamble & document entry point
+│   ├── main.pdf                             # Full detailed technical report (compiled)
+│   ├── main.tex                             # XeLaTeX preamble & entry point (full report)
+│   ├── technical_overview.pdf               # Standalone technical overview (compiled)
+│   ├── technical_overview.tex               # Standalone XeLaTeX source (technical overview)
 │   └── sections/                            # Modular report sections (01 through 08)
 ├── scripts/
 │   ├── 01_eda_and_dq.py                     # Step 1: Data quality & behavioral baselines
@@ -187,4 +190,4 @@ uv run pytest -v               # Unit & E2E tests (data/config, TTL/LRU state, n
   - **Paced Benchmark (`400–5,000 TPS`):** Keeps up across all rates (`401.01 TPS` steady-state at 400 TPS target; `p99` latency `197.6 µs` baseline / `203.6 µs` adaptive).
   - **Unpaced (`--no-pace`):** `35,569.32 TPS` baseline / `31,200.09 TPS` adaptive at 100k tx (`28,543.30` / `26,116.27 TPS` at 250k tx).
   - **Stream Drift:** Unseen categories (`travel`, `restaurants`) represent `~33.2%–33.4%` of live rows and are safely handled without errors.
-- **Artifacts & Report:** All 23 publication-grade figures (6 `hypotheses`, 5 `eda`, 4 `offline`, 2 `deep_dive`, 3 `benchmark/baseline`, 3 `benchmark/adaptive`) and CSV/JSON tables live under `artifacts/`. The full Persian report is in `report/main.pdf`, compiled from `report/main.tex` and `report/sections/` using `XeLaTeX` (`xepersian`, `BNazanin`).
+- **Artifacts & Report:** All 23 publication-grade figures (6 `hypotheses`, 5 `eda`, 4 `offline`, 2 `deep_dive`, 3 `benchmark/baseline`, 3 `benchmark/adaptive`) and CSV/JSON tables live under `artifacts/`. For a concise, end-to-end overview, see `report/technical_overview.pdf`; for the full detailed report, see `report/main.pdf` (both compiled with `XeLaTeX`, `xepersian`, and `BNazanin`).

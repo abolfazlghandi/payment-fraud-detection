@@ -1,0 +1,431 @@
+% Compile with XeLaTeX (run twice on first build to resolve cross-references)
+% Standalone executive summary for a 20-minute presentation
+% File: report/technical_overview.tex
+\documentclass[12pt,a4paper]{article}
+
+% --- Page Geometry & Margins ---
+\usepackage[
+  a4paper,
+  top=2cm,
+  bottom=2cm,
+  left=2cm,
+  right=2cm,
+  headheight=15pt,
+  headsep=0pt,
+  footskip=0.8cm
+]{geometry}
+
+% --- Math, Tables, Figures & Layout ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[export]{adjustbox}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% --- Minimal Formal Color Palette ---
+\definecolor{primary}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{2E8B57}
+\definecolor{danger}{HTML}{B22222}
+\definecolor{rowtint}{HTML}{F4F7FA}
+\definecolor{boxbg}{HTML}{F7F9FB}
+\definecolor{rulegray}{HTML}{CBD2D9}
+\definecolor{muted}{HTML}{52606D}
+
+% --- Captions (minimum size: \footnotesize) ---
+\usepackage[
+  font={footnotesize},
+  labelfont={bf,color=primary},
+  labelsep=colon,
+  skip=4pt
+]{caption}
+\usepackage[
+  font={footnotesize},
+  labelfont={bf,color=primary},
+  skip=3pt
+]{subcaption}
+
+% --- Balanced Float Placement ---
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+% --- Typography & Spacing ---
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\linespread{1.3}
+\raggedbottom
+
+% --- Overfull/Underfull Guard ---
+\emergencystretch=1.8em
+\hfuzz=0.5pt
+\hbadness=2500
+\vbadness=2500
+
+% --- Clean Lists ---
+\setlist[itemize]{itemsep=2pt, parsep=0pt, topsep=2.5pt, partopsep=0pt, leftmargin=1.5em}
+\setlist[enumerate]{itemsep=2pt, parsep=0pt, topsep=2.5pt, partopsep=0pt, leftmargin=1.6em}
+
+% --- Section Headings ---
+\titleformat{\section}
+  {\large\bfseries\color{primary}}
+  {\thesection.}{0.5em}{}[\vspace{2pt}{\color{primary}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{4.5pt plus 1pt minus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{primary!85!black}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{2.5pt}
+
+% --- Footer Only (All Headers Removed) ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\textcolor{muted}{\footnotesize \thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Hyperref & Bookmark (loaded before xepersian) ---
+\usepackage[
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdfencoding=auto,
+  bookmarksnumbered=true,
+  plainpages=false,
+  pdfpagelabels=true,
+  pdftitle={تحلیل رفتاری تراکنش‌های پرداخت و طراحی سامانه Fraud Detection (آفلاین و آنلاین)},
+  pdfsubject={Technical Overview - Payment Fraud Detection}
+]{hyperref}
+\usepackage{bookmark}
+
+% --- XePersian & Fonts (loaded LAST) ---
+\usepackage{xepersian}
+
+\settextfont[
+  Scale=1.15,
+  BoldFont=BNazanin,
+  BoldFeatures={FakeBold=1.4},
+  ItalicFont=BNazanin,
+  ItalicFeatures={FakeSlant=0.18},
+  BoldItalicFont=BNazanin,
+  BoldItalicFeatures={FakeBold=1.4, FakeSlant=0.18},
+  SlantedFont=BNazanin,
+  SlantedFeatures={FakeSlant=0.18}
+]{BNazanin}
+
+% Times New Roman digits avoid missing U+066A/U+066B glyphs in BNazanin
+\setdigitfont[Scale=0.96]{Times New Roman}
+\makeatletter
+\@ifundefined{setmathdigitfont}{}{\setmathdigitfont[Scale=0.96]{Times New Roman}}
+\makeatother
+
+\setlatintextfont[Scale=0.92]{Times New Roman}
+\setmonofont[Scale=0.84]{Consolas}
+
+% Compatibility guard for newer array/bidi \@@array on older LaTeX2e formats
+\ExplSyntaxOn
+\cs_if_exist:NF \tbl_save_outer_table_cols:
+  { \cs_new_protected:Npn \tbl_save_outer_table_cols: {} }
+\cs_if_exist:NF \tbl_restore_outer_table_cols:
+  { \cs_new_protected:Npn \tbl_restore_outer_table_cols: {} }
+\ExplSyntaxOff
+
+% --- Helper Column Types & Macros ---
+\newcolumntype{P}{>{\raggedleft\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\DeclareRobustCommand{\code}[1]{\lr{\texttt{#1}}}
+
+% =============================================================================
+\begin{document}
+
+% --- Compact Single-Line Title ---
+\begin{center}
+{\color{primary}\rule{\textwidth}{1.8pt}}\par
+\vspace{6pt}
+{\color{primary}\adjustbox{max width=\textwidth}{\RL{\Large\bfseries تحلیل رفتاری تراکنش‌های پرداخت و طراحی سامانه \lr{Fraud Detection} (آفلاین و آنلاین)}}}\par
+\vspace{6pt}
+{\color{accent}\rule{\textwidth}{0.7pt}}
+\end{center}
+
+\vspace{2pt}
+% --- 4-Card KPI Strip ---
+\begingroup
+\setlength{\fboxsep}{6pt}
+\setlength{\fboxrule}{0.6pt}
+\noindent\fcolorbox{rulegray}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{C|C|C|C}
+{\large\bfseries\color{primary}\lr{5000}}\newline تراکنش آفلاین بدون برچسب &
+{\large\bfseries\color{danger}\lr{46} (\lr{0.92\%})}\newline نرخ بررسی (\lr{Review Rate}) &
+{\large\bfseries\color{accent}\lr{100\%}}\newline تطابق \lr{Offline} و \lr{Online} &
+{\large\bfseries\color{primary}\lr{35569 TPS}}\newline اوج توان خام (\lr{Baseline})
+\end{tabularx}
+\end{minipage}%
+}
+\endgroup
+
+\vspace{3pt}
+{\footnotesize\color{muted}\emph{یادداشت:} در این سند فقط اعداد تصمیم‌ساز نوشته است. تمام جزئیات عددی، صورت و مخرج کسرها، جدول \lr{74} آزمون و هر \lr{23} نمودار در گزارش جامع (\code{main.pdf}) موجود است.\par}
+
+% =============================================================================
+\section{مسئله، داده‌ها و کیفیت داده}
+\label{sec:exec-problem}
+
+پروژه دو بخش پیوسته دارد: بررسی \lr{5000} تراکنش پرداخت در حالت \lr{Offline} برای کشف الگوهای مشکوک، و پیاده‌سازی همان منطق در یک موتور \lr{Streaming} که تراکنش‌ها را لحظه‌ای می‌خواند و فقط با اطلاعات موجود تا همان لحظه تصمیم می‌گیرد. هیچ‌یک از دو ورودی برچسب تقلب ندارند؛ بنابراین \lr{Flagged} شدن یک تراکنش اثبات تقلب نیست و فقط اولویت آن را برای بررسی کارشناسی نشان می‌دهد.
+
+داده‌ها در یک \lr{Schema} شامل ۱۰ ستون ذخیره شده‌اند: شناسه‌های تراکنش، کاربر و دستگاه (\code{transaction\_id}، \code{user\_id}، \code{device\_id})، مبلغ و ارز (\code{amount}، \code{currency})، زمان \lr{UTC} و ساعت محلی (\code{timestamp}، \code{local\_hour})، دسته پذیرنده (\code{merchant\_category})، کشور (\code{country}) و نشانی \lr{IP} (\code{ip\_address}). خروجی الزامی در هر دو فاز، فایل دو ستونه \code{transaction\_id,fraud\_suspected} با مقدار دقیق \code{True} یا \code{False} است.
+
+در بازه حدود ۷ روزه داده (۴ تا ۱۱ اوت ۲۰۲۵)، هیچ مقدار گمشده یا شناسه تراکنش تکراری وجود ندارد، اما سه یافته کیفیت داده روی طراحی اثر مستقیم گذاشت:
+\begin{itemize}
+  \item \textbf{نامرتب بودن زمانی:} تقریباً نیمی از ردیف‌های متوالی در فایل خام ترتیب زمانی ندارند؛ بنابراین پیش از هر تحلیل زمانی، مرتب‌سازی بر اساس \code{timestamp} (\lr{UTC}) الزامی است.
+  \item \textbf{ستون‌های مصنوعی یا ثابت:} همه مبالغ به ارز \lr{USD} هستند، \code{local\_hour} در تمام ردیف‌ها دقیقاً برابر ساعت \lr{UTC} است (حتی برای آمریکا و ژاپن) و بخش آخر تمام نشانی‌های \lr{IP} دقیقاً \code{.1} است. این ستون‌ها به‌همراه میکروثانیه و ترتیب شناسه (که اثر تولید فایل بودند) از امتیازدهی آفلاین کنار گذاشته شدند.
+  \item \textbf{مبنای مقایسه (\lr{Baseline}):} مقایسه رفتاری روی سه محور دسته پذیرنده، کشور و زمان (\lr{UTC}) انجام شد تا تفاوت سبد خرید، جغرافیا و ساعت کنترل شود. میانه مبلغ حدود \lr{66} دلار، میانگین حدود \lr{99} دلار و صدک ۹۵ نزدیک به \lr{295} دلار است. چهار دسته پذیرنده سهم تقریباً برابری دارند (حدود ۲۵ درصد) و بیش از ۶۰ درصد تراکنش‌ها مربوط به آمریکا و بریتانیاست.
+\end{itemize}
+
+% =============================================================================
+\section{فرضیه‌ها، آزمون آماری و کشف‌های کلیدی}
+\label{sec:exec-hypotheses}
+
+برای تفکیک الگوی واقعی از تصادف، \lr{74} آزمون آماری در ۸ خانواده فرضیه اجرا و با \lr{FDR} تصحیح شد. تنها ۵ آزمون از نظر \lr{p-value} معنادار ماندند: ۳ مورد ناشی از نحوه ساخت فایل بود (همبستگی خطی میکروثانیه با شماره سطر و گسستگی زمان‌ها روی مضارب دقیقه) و فقط ۲ مورد سیگنال رفتاری واقعی داشت.
+
+\begin{itemize}
+  \item \textbf{الگوهای ردشده با \lr{Null Model}:} اشتراک دستگاه (\lr{1008} دستگاه مشترک)، تغییر کشور در تراکنش‌های متوالی (حدود ۷۵ درصد، برابر انتظار تصادفی)، سرعت بالا (\lr{Velocity}) و تفاوت شب و روز همگی با تصادف هم‌خوان بودند. محدود بودن فضای شناسه‌های کاربر و دستگاه (حدود \lr{9000} شناسه) باعث برخوردهای \lr{Birthday Paradox} می‌شود. در گراف دوبخشی کاربر و دستگاه نیز هیچ دور بسته‌ای نبود و بزرگ‌ترین مؤلفه (\lr{27} گره) مطابق گراف تصادفی بود؛ یعنی شواهدی از «حلقه تقلب» دیده نشد.
+  \item \textbf{اسپایک‌های مبلغ در بررسی عمیق:} کل ناهنجاری نقطه‌ای در دو مبلغ متمرکز بود: \textbf{\lr{0.99} دلار} (\lr{31} تراکنش، حدود ۶۰ برابر انتظار) و \textbf{\lr{999.99} دلار} (\lr{15} تراکنش). با حذف همین \lr{46} ردیف، بقیه داده‌ها به‌خوبی روی یک توزیع نمایی ساده می‌نشینند و انحراف سنت‌ها و رقم اول از بین می‌رود.
+  \item \textbf{تکرار مبلغ و \lr{Card Testing}:} هر \lr{30} ردیف تکراری روی زوج «کاربر و مبلغ» دقیقاً برابر \lr{0.99} دلار است. هر \lr{15} کاربری که تراکنش \lr{999.99} دلار دارند، دقیقاً دو تراکنش \lr{0.99} دلار هم ثبت کرده‌اند و هیچ‌یک از مبالغ \lr{999.99} دلار در دسته \code{groceries} نیست. با این حال، در ۴ کاربر از این ۱۵ نفر تراکنش بزرگ پیش از تراکنش‌های خرد رخ داده است؛ به همین دلیل آزمون‌های ترتیبی \lr{Card Testing} به‌تنهایی در سطح \lr{FDR} معنادار نشدند.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.39\textwidth}
+  \centering
+  % PLACEHOLDER: Null model entity sharing vs Birthday Paradox
+  \includegraphics[width=\linewidth]{../artifacts/hypotheses/01_null_model_entity_sharing.png}
+  \caption{اشتراک دستگاه در برابر \lr{Null Model}}
+  \label{fig:exec-null}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.59\textwidth}
+  \centering
+  % PLACEHOLDER: Exact amount spikes (0.99 & 999.99) and upper tail
+  \includegraphics[width=\linewidth]{../artifacts/hypotheses/deep_dive/01_amount_spikes_and_tail.png}
+  \caption{اسپایک‌های \lr{0.99} و \lr{999.99} و دم بالا}
+  \label{fig:exec-spikes}
+\end{subfigure}
+\caption{مقایسه الگوی ردشده (اشتراک تصادفی دستگاه) با سیگنال واقعی (دو اسپایک نقطه‌ای مبلغ).}
+\label{fig:exec-hyp}
+\end{figure}
+
+% =============================================================================
+\FloatBarrier
+\section{منطق تصمیم، \texorpdfstring{\lr{Risk Scoring}}{Risk Scoring} و انتخاب \texorpdfstring{\lr{Threshold}}{Threshold}}
+\label{sec:exec-scoring}
+
+در غیاب برچسب واقعی، به‌جای مدل‌های جعبه‌سیاه (که ممکن است به آرتیفکت‌های داده امتیاز بدهند)، یک موتور قانون‌محور و تجمعی ساختیم تا هر تصمیم برای تیم بررسی شفاف باشد و عیناً در محیط \lr{Streaming} اجرا شود.
+
+در \lr{Feature Engineering}، برای حذف \lr{Data Leakage} و \lr{Lookahead}، داده‌ها روی \code{timestamp} (\lr{UTC}) مرتب می‌شوند و برای هر تراکنش ابتدا تاریخچه گذشته خوانده شده و سپس خود رویداد ثبت می‌شود. ویژگی‌های آماری کل دیتاست (مانند رتبه صدکی یا اندازه مؤلفه گراف) با پیشوند \code{offline\_} جدا شده و وارد امتیازدهی نمی‌شوند. \lr{Risk Score} از جمع وزن سیگنال‌های فعال و محدود کردن نتیجه در بازه \lr{0} تا \lr{100} به دست می‌آید (جدول~\ref{tab:exec-weights}). در \lr{Decision Policy} دو پروفایل داریم: \lr{Baseline} (۷ سیگنال، مطابق آفلاین) و \lr{Adaptive} (افزودن ۲ سیگنال آنلاین برای مقابله با تغییر توزیع).
+
+\begin{table}[H]
+\centering
+\caption{سیگنال‌ها و وزن‌های \lr{Risk Scoring} در \code{config.yaml}}
+\label{tab:exec-weights}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c c P}
+\toprule
+\multicolumn{1}{c}{\textbf{سیگنال}} & \textbf{وزن} & \textbf{حالت} & \textbf{معنای ساده و نقش در تصمیم} \\
+\midrule
+\code{S1} (سقف مبلغ) & \lr{70} & \lr{Baseline} & مبلغ دقیق \lr{999.99} دلار (به‌تنهایی \lr{Flagged}) \\
+\code{S2} (تکرار دقیق) & \lr{65} & \lr{Baseline} & تکرار همان مبلغ توسط کاربر در ۷ روز گذشته \\
+\code{S3} (اسپایک خرد) & \lr{60} & \lr{Baseline} & مبلغ دقیق \lr{0.99} دلار (دقیقاً روی مرز \lr{Threshold}) \\
+\code{S4} (پیگیری ۲۴ ساعته) & \lr{35} & \lr{Baseline} & خرید $\ge 500$ دلار پس از مبلغ زیر ۱ دلار در ۲۴ ساعت \\
+\code{S5} (دم بالای مبلغ) & \lr{25} & \lr{Baseline} & مبالغ ۵۰۰ دلار به بالا (\lr{Outlier} دم بالا) \\
+\code{S6} (سرعت و کشور) & \lr{20} & \lr{Baseline} & تراکنش سریع ($\le 10$ دقیقه) با تغییر کشور \\
+\code{S7} (دسته پرریسک) & \lr{5} & \lr{Baseline} & تعدیل‌گر \code{digital\_goods}، \code{electronics} و \code{jewelry} \\
+\rowcolor{rowtint}\code{S8} (جهش آنلاین) & \lr{60} & \lr{Adaptive} & امتیاز $z$ آنلاین (\lr{Welford}) $\ge 3$ پس از \lr{Warmup} \\
+\rowcolor{rowtint}\code{S9} (موجودیت مشترک) & \lr{65} & \lr{Adaptive} & حضور ۲ کاربر یکتا یا بیشتر روی دستگاه یا \lr{IP} در ۲۴ ساعت \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{انتخاب \lr{Threshold}:} حدود \lr{98.5} درصد تراکنش‌ها امتیاز صفر دارند و فقط \lr{75} مورد امتیاز غیرصفر می‌گیرند. در کل بازه \lr{35} تا \lr{60}، تعداد موارد \lr{Flagged} ثابت و برابر \lr{46} تراکنش است (شکل~\ref{fig:exec-score}). بنابراین \lr{Threshold} نهایی روی \textbf{\lr{60}} قرار گرفت و امتیاز \lr{30} تا \lr{59} فقط در سطح \code{MEDIUM} ثبت می‌شود. نرخ \lr{0.92} درصد (حدود ۶ تا ۷ تراکنش در روز) صرفاً \lr{Review Rate} است، نه دقت تشخیص. پایین آوردن آستانه به \lr{30} صف را به \lr{63} مورد می‌رساند و بالا بردن آن به \lr{65}، تعداد \lr{16} تراکنش اول \lr{0.99} دلاری را حذف می‌کند.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.56\textwidth}
+  \centering
+  % PLACEHOLDER: Offline risk score distribution
+  \includegraphics[width=\linewidth]{../artifacts/offline/01_risk_score_distribution.png}
+  \caption{توزیع \lr{Risk Score} (کل و غیرصفرها)}
+  \label{fig:exec-dist}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.42\textwidth}
+  \centering
+  % PLACEHOLDER: Threshold sensitivity analysis
+  \includegraphics[width=\linewidth]{../artifacts/offline/02_sensitivity_analysis.png}
+  \caption{حساسیت \lr{Review Rate} به \lr{Threshold}}
+  \label{fig:exec-sens}
+\end{subfigure}
+\caption{توزیع امتیازهای ریسک و پایداری تعداد ارجاع‌ها در بازه \lr{35} تا \lr{60}.}
+\label{fig:exec-score}
+\end{figure}
+
+% =============================================================================
+\FloatBarrier
+\section{نتایج آفلاین و بررسی نمونه‌های واقعی}
+\label{sec:exec-results}
+
+در حالت \lr{Baseline}، دقیقاً \textbf{\lr{46} تراکنش (\lr{0.92} درصد)} با مجموع حدود \lr{15031} دلار (حدود ۳ درصد کل مبلغ) \lr{Flagged} شدند و \lr{17} تراکنش در سطح \code{MEDIUM} ماندند. بیشترین سهم مربوط به \code{S3} (\lr{31} مورد) و سپس \code{S1} (\lr{15} مورد) و \code{S2} (\lr{15} مورد) است. حدود ۶۵ درصد موارد \lr{Flagged} (\lr{30} مورد) دو یا چند سیگنال هم‌زمان دارند و \lr{16} مورد تک‌سیگنالی هستند (شکل~\ref{fig:exec-patterns}). ماتریس هم‌پوشانی به سه خوشه جدا تقسیم می‌شود: دم بالا (\code{S1}، \code{S4}، \code{S5}، \code{S7})، اسپایک خرد (\code{S2}، \code{S3}) و سیگنال مستقل \code{S6} که هیچ تراکنشی را \lr{Flagged} نکرد.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.62\textwidth}
+  \centering
+  % PLACEHOLDER: Per-pattern trigger and flag counts
+  \includegraphics[width=\linewidth]{../artifacts/offline/03_pattern_flag_counts.png}
+  \caption{تعداد فعال‌سازی و پرچم هر الگو}
+  \label{fig:exec-pat-cnt}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.36\textwidth}
+  \centering
+  % PLACEHOLDER: Pairwise signal overlap heatmap
+  \includegraphics[width=\linewidth]{../artifacts/offline/04_pattern_overlap_heatmap.png}
+  \caption{هم‌پوشانی زوجی سیگنال‌ها}
+  \label{fig:exec-pat-ov}
+\end{subfigure}
+\caption{سهم هر سیگنال در صف بررسی و تفکیک ماتریس هم‌پوشانی به سه خوشه مجزا.}
+\label{fig:exec-patterns}
+\end{figure}
+
+\subsection{مقایسه دو جفت نمونه واقعی}
+
+جدول~\ref{tab:exec-cases} دو جفت تراکنش واقعی هم‌دسته و هم‌کشور را برای نشان دادن مرز تصمیم مقایسه می‌کند.
+
+\begin{table}[H]
+\centering
+\caption{مقایسه دو جفت نمونه واقعی مشابه در دسته \code{electronics}}
+\label{tab:exec-cases}
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{c l c c c c l}
+\toprule
+\textbf{جفت} & \multicolumn{1}{c}{\textbf{شناسه}} & \textbf{وضعیت} & \textbf{کشور} & \textbf{مبلغ (دلار)} & \textbf{امتیاز} & \multicolumn{1}{c}{\textbf{سیگنال‌های فعال}} \\
+\midrule
+\rowcolor{rowtint}۱ & \code{TX11369} & \textbf{\textcolor{danger}{\lr{Flagged}}} & \lr{US} & \lr{999.99} & \lr{100} & \code{S1|S4|S5|S7} \\
+۱ & \code{TX14776} & \lr{Unflagged} & \lr{US} & \lr{645.11} & \lr{30} & \code{S5|S7} \\
+\midrule
+\rowcolor{rowtint}۲ & \code{TX12219} & \textbf{\textcolor{danger}{\lr{Flagged}}} & \lr{UK} & \lr{0.99} & \lr{60} & \code{S3} \\
+۲ & \code{TX11914} & \lr{Unflagged} & \lr{UK} & \lr{1.01} & \lr{0} & — \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{جفت ۱ (\code{TX11369} در برابر \code{TX14776}):} اصابت دقیق به سقف \lr{999.99} دلار و ثبت یک تراکنش خرد حدود ۷ ساعت قبل (\code{S1} و \code{S4}) امتیاز \code{TX11369} را به \lr{100} رساند. اگر این خرید صرفاً یک کالای عادی \lr{999.99} دلاری باشد دچار \lr{False Positive} شده‌ایم، و اگر مهاجم عمداً زیر سقف بماند \code{TX14776} از دست می‌رود.
+  \item \textbf{جفت ۲ (\code{TX12219} در برابر \code{TX11914}):} با اختلاف تنها ۲ سنت، قرار گرفتن دقیق روی \lr{0.99} دلار تراکنش \code{TX12219} را درست روی مرز تصمیم (\lr{60}) گذاشت. این شرط نقطه‌ای می‌تواند قیمت‌گذاری روانی عادی (مثل نمونه تکی \code{TX10905}) را به اشتباه پرچم کند یا تست کارت با مبلغ \lr{1.01} دلار را نبیند.
+\end{itemize}
+
+\textbf{توضیحات مشروع (\lr{Legitimate Explanations}):} مبلغ \lr{999.99} دلار می‌تواند قیمت روانی یا سقف درگاه باشد، \lr{0.99} دلار ممکن است خرید خرد درون‌برنامه‌ای یا احراز کارت عادی باشد، تکرار مبلغ می‌تواند از اشتراک یا تلاش مجدد پس از خطای بانکی بیاید و تغییر کشور ناشی از سفر یا \lr{VPN} باشد. برای تفکیک قطعی به سابقه \lr{chargeback}، کد پاسخ بانک و لاگ \lr{3DS} نیاز است.
+
+% =============================================================================
+\FloatBarrier
+\section{معماری \texorpdfstring{\lr{Streaming}}{Streaming} و مقایسه \texorpdfstring{\lr{Offline}}{Offline} با \texorpdfstring{\lr{Online}}{Online}}
+\label{sec:exec-streaming}
+
+برای انتقال از \lr{Offline} به \lr{Online}، مرتب‌سازی سراسری و کتابخانه \code{pandas} از حلقه اصلی حذف شد. موتور \code{fraud-detector} با کتابخانه استاندارد پایتون، ورودی را خط‌به‌خط از \lr{stdin} می‌خواند و بلافاصله پس از امتیازدهی (صرفاً با اطلاعات تا همان لحظه) یک تصمیم در \lr{stdout} چاپ و \code{flush} می‌کند. لاگ‌ها و متریک‌ها جداگانه به \lr{stderr} می‌روند تا خروجی \lr{CSV} خالص بماند. این \lr{Pipeline} در برابر فرمت‌های زمان با و بدون میکروثانیه، سطرهای خراب و دسته‌های دیده‌نشده (مثل \code{travel} و \code{restaurants} در جریان زنده) مقاوم است و بدون خطا آن‌ها را پردازش می‌کند.
+
+\textbf{مقایسه \lr{Offline} با \lr{Online} (روی همان \lr{5000} تراکنش مرتب‌شده):}
+\begin{itemize}
+  \item \textbf{\lr{Baseline}:} توافق دقیق \textbf{\lr{100} درصد} (کاپای کوهن \lr{1.0}) در تصمیم، امتیاز و دلایل با صفر اختلاف.
+  \item \textbf{\lr{Adaptive}:} هر \lr{46} مورد آفلاین را حفظ کرد، اما \lr{414} تراکنش اضافی هم پرچم زد (توافق \lr{91.7} درصد و \lr{Review Rate} برابر \lr{9.2} درصد). حدود ۸۵ درصد این اختلاف‌ها ناشی از \code{S9} (برخورد تصادفی دستگاه در فایل آفلاین) و بقیه ناشی از جهش امتیاز $z$ آنلاین (\code{S8}) بود. در \lr{100} تراکنش اول نیز به‌دلیل \lr{Warmup} الگوریتم \lr{Welford}، سیگنال \code{S8} غیرفعال می‌ماند.
+\end{itemize}
+
+\textbf{مدیریت \lr{State} و حافظه:} برای هر کاربر (آخرین زمان، کشور، زمان تراکنش‌ها و تاریخچه مبالغ)، هر دستگاه و هر \lr{IP} (کاربران ۲۴ ساعت اخیر) تاریخچه فشرده با \code{OrderedDict} و \code{deque} نگه داشته می‌شود. سه محدودیت جلوی رشد بی‌نهایت حافظه را می‌گیرد: سقف \lr{200} رویداد به ازای هر موجودیت، حذف دوره‌ای \lr{TTL} معادل ۷ روز و \lr{LRU Eviction} با سقف \lr{500} هزار کلید در هر اندیس.
+
+% =============================================================================
+\FloatBarrier
+\section{نتایج \texorpdfstring{\lr{Benchmark}}{Benchmark}، محدودیت‌ها و جمع‌بندی}
+\label{sec:exec-benchmark}
+
+موتور استریم روی ویندوز ۱۱ (پایتون \lr{3.12}) با خروجی فوری (\code{flush\_every\_n=1}) آزمایش شد (جدول~\ref{tab:exec-bench} و شکل~\ref{fig:exec-bench}). تمام اجراها بدون خطا و با صفر سطر خراب تمام شدند. در تست شاخص \lr{100} هزار تراکنش با نرخ \lr{400 TPS}، هر دو پروفایل هم‌گام با مولد پیش رفتند و در حالت \code{--no-pace} توان خام به بیش از \lr{35} هزار \lr{TPS} (حدود ۸۹ برابر نرخ هدف) رسید.
+
+\begin{table}[H]
+\centering
+\caption{مقایسه کلیدی \lr{Benchmark} در دو حالت \lr{Baseline} و \lr{Adaptive}}
+\label{tab:exec-bench}
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{c l c c c c}
+\toprule
+\textbf{سناریو (تعداد / درخواستی)} & \multicolumn{1}{c}{\textbf{پروفایل}} & \textbf{زمان کل (ثانیه)} & \textbf{توان واقعی (\lr{TPS})} & \textbf{\lr{Latency} \lr{p50 / p99} ($\mu\mathrm{s}$)} & \textbf{اوج \lr{RSS} (\lr{MiB})$^*$} \\
+\midrule
+\rowcolor{rowtint}\lr{100} هزار / \lr{400} & \lr{Baseline} & \lr{250.3} & \lr{401} & \lr{31.0 / 197.6} & \lr{294} \\
+\lr{100} هزار / \lr{400} & \lr{Adaptive} & \lr{250.3} & \lr{401} & \lr{33.5 / 203.6} & \lr{297} \\
+\midrule
+\rowcolor{rowtint}\lr{100} هزار / \lr{5000} & \lr{Baseline} & \lr{20.3} & \lr{5165} & \lr{24.7 / 85.3} & \lr{296} \\
+\lr{100} هزار / \lr{5000} & \lr{Adaptive} & \lr{20.3} & \lr{5168} & \lr{27.9 / 89.2} & \lr{293} \\
+\midrule
+\rowcolor{rowtint}\lr{100} هزار / \code{--no-pace} & \lr{Baseline} & \lr{3.7} & \lr{35569} & \lr{23.0 / 48.7} & \lr{298} \\
+\lr{100} هزار / \code{--no-pace} & \lr{Adaptive} & \lr{4.1} & \lr{31200} & \lr{26.5 / 53.9} & \lr{297} \\
+\midrule
+\rowcolor{rowtint}\lr{250} هزار / \code{--no-pace} & \lr{Baseline} & \lr{9.8} & \lr{28543} & \lr{28.0 / 65.4} & \lr{437} \\
+\lr{250} هزار / \code{--no-pace} & \lr{Adaptive} & \lr{10.7} & \lr{26116} & \lr{30.6 / 66.1} & \lr{437} \\
+\bottomrule
+\multicolumn{6}{>{\raggedleft\arraybackslash}p{0.96\textwidth}}{\footnotesize $^*$مقادیر \lr{RSS} اوج نمونه‌برداری خارجی و منطبق با شکل~\ref{fig:exec-bench} است (اوج داخلی سیستم‌عامل حدود \lr{288} و \lr{427 MiB}).}
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+در جریان زنده، \lr{Baseline} در \lr{100} هزار تراکنش \lr{13} مورد و \lr{Adaptive} تعداد \lr{63} مورد را \lr{Flagged} کرد (در \lr{250} هزار: \lr{60} در برابر \lr{185}؛ هر دو زیر \lr{0.08} درصد). سربار حافظه \lr{Adaptive} کمتر از \lr{1 MiB} و افت توان خام آن حدود ۸ تا ۱۲ درصد است. رشد حافظه تا \lr{437 MiB} در آزمون \lr{250} هزارتایی به این دلیل است که بازه زمانی جریان (حدود ۱۰ دقیقه) بسیار کوتاه‌تر از \lr{TTL} هفت‌روزه و کلیدها (حدود \lr{20} هزار کاربر) کمتر از سقف \lr{500} هزار بود؛ بنابراین هنوز هیچ حذفی فعال نشده است. همچنین با افزایش نرخ، \lr{Latency} میانه کمی کاهش می‌یابد چون کش پردازنده گرم می‌ماند.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.54\textwidth}
+  \centering
+  % PLACEHOLDER: Adaptive throughput benchmark (paced vs unpaced)
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/adaptive/01_throughput_vs_requested.png}
+  \caption{\lr{Throughput} واقعی در برابر درخواستی (\lr{Adaptive})}
+  \label{fig:exec-b-tp}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.44\textwidth}
+  \centering
+  % PLACEHOLDER: Adaptive RSS memory usage trend
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/adaptive/03_memory_rss_trend.png}
+  \caption{روند مصرف حافظه \lr{RSS} (\lr{Adaptive})}
+  \label{fig:exec-b-mem}
+\end{subfigure}
+\caption{توان عملیاتی و روند رشد حافظه در پروفایل پیشنهادی \lr{Adaptive}.}
+\label{fig:exec-bench}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{گلوگاه‌های نرخ‌های بالاتر:} فراخوانی \code{flush} به ازای هر سطر، سربار خواندن متنی \lr{CSV} و پارس تاریخ، تک‌هسته‌ای بودن \lr{GIL} پایتون، سرعت مولد و مکث‌های جمع‌آوری زباله هنگام رشد صف مبالغ یکتا.
+  \item \textbf{\lr{MLOps} و بازتولیدپذیری:} وابستگی‌ها با \lr{uv} قفل شده‌اند و کد با \code{pytest} (شامل تست نبود \lr{Lookahead})، \code{ruff} و \code{mypy} کنترل می‌شود. ایمیج دومرحله‌ای \lr{Docker} (سازگار با باینری لینوکسی مولد) و \lr{CI/CD} در گیت‌هاب فعال است و فایل نهایی \code{decisions.csv} با \lr{5000} سطر و هدر دقیق اعتبارسنجی شده است.
+  \item \textbf{محدودیت‌های اصلی:} نبود برچسب واقعی (عدم امکان محاسبه \lr{Precision} و \lr{Recall})، \lr{Distribution Shift} شدید بین آفلاین و استریم (میانگین مبلغ حدود \lr{155} دلار، یک‌سوم دسته جدید و نبود اسپایک‌های \lr{0.99} و \lr{999.99}) و نبود سیگنال‌هایی مثل سن حساب، اثر انگشت دستگاه و سابقه \lr{chargeback}.
+\end{itemize}
+
+\subsection{گام‌های بعدی در پروداکشن}
+
+\begin{enumerate}
+  \item \textbf{اجرا در \lr{Shadow Mode}:} اجرای هم‌زمان \lr{Baseline} و \lr{Adaptive} بدون مسدودسازی، برای بررسی پایداری \lr{Drift} و عملکرد واقعی \lr{TTL} در بازه چندروزه.
+  \item \textbf{حلقه بازخورد برچسب:} اتصال نتیجه بررسی کارشناسان و \lr{chargeback}ها برای محاسبه \lr{Precision} و \lr{Recall}، تنظیم مجدد وزن‌ها و حرکت به سمت مدل ترکیبی.
+  \item \textbf{مقیاس‌پذیری افقی:} دسته‌بندی سبک \code{flush} در نرخ‌های بالا و در صورت نیاز پارتیشن‌بندی روی \code{user\_id} (مانند \lr{Kafka}) با نگهداری \lr{State} مشترک در \lr{Redis} برای عبور از مرز \lr{GIL}.
+\end{enumerate}
+
+\end{document}
