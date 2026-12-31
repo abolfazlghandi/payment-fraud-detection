@@ -1,0 +1,64 @@
+\section{نتایج \texorpdfstring{\lr{Benchmark}}{Benchmark}}
+\label{sec:benchmark-results}
+
+\subsection{نتایج حالت \texorpdfstring{\lr{Baseline}}{Baseline}}
+\label{sec:benchmark-baseline}
+
+محک‌زنی پروفایل \code{baseline} (نرمال‌سازی \code{baseline}، آستانه تصمیم \en{60.0} و \code{flush\_every\_n=1}) در \en{6} سناریو روی \en{Python 3.12.16} (\en{Windows 11}) مجموعاً \en{700000} تصمیم را طی \en{374.48} ثانیه (\en{6.24} دقیقه) تولید کرد. تمام \en{6/6} اجرا با وضعیت \code{ok}، هدر معتبر، صفر سطر خراب ورودی/خروجی و صفر رویداد خارج از ترتیب به پایان رسیدند (جدول~\ref{tab:bench-baseline} و شکل~\ref{fig:bench-baseline}).
+
+\begin{table}[H]
+\centering
+\caption{نتایج کامل محک‌زنی جریان استریم در حالت \lr{Baseline} (\code{benchmark\_results.csv})}
+\label{tab:bench-baseline}
+\begingroup
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{l c c c c c c c c}
+\toprule
+\multicolumn{1}{c}{\textbf{سناریو}} & \textbf{تصمیم} & \textbf{نرخ درخواستی} & \textbf{زمان پایدار / کل \en{(s)}} & \textbf{توان واقعی \en{(TPS)}} & \textbf{نسبت به درخواستی} & \textbf{تأخیر \en{p50/p95/p99} ($\mu\mathrm{s}$)} & \textbf{پرچم‌شده (\en{Review Rate})} & \textbf{اوج \en{RSS} (\en{MiB})$^*$} \\
+\midrule
+\rowcolor{rowtint}\code{rate\_400\_n100k} & \en{100000} & \en{400} & \en{249.37 / 250.27} & \en{401.01} & \en{1.0025x} & \en{31.0 / 149.8 / 197.6} & \en{13/100000 (0.013\%)} & \en{293.51 / 288.39} \\
+\code{rate\_1000\_n50k} & \en{50000} & \en{1000} & \en{49.38 / 50.22} & \en{1012.62} & \en{1.0126x} & \en{25.1 / 109.8 / 174.7} & \en{2/50000 (0.004\%)} & \en{237.51 / 232.45} \\
+\code{rate\_2500\_n100k} & \en{100000} & \en{2500} & \en{39.38 / 40.26} & \en{2539.28} & \en{1.0157x} & \en{25.8 / 54.5 / 131.2} & \en{13/100000 (0.013\%)} & \en{298.22 / 288.43} \\
+\code{rate\_5000\_n100k} & \en{100000} & \en{5000} & \en{19.36 / 20.25} & \en{5165.27} & \en{1.0331x} & \en{24.7 / 44.2 / 85.3} & \en{13/100000 (0.013\%)} & \en{295.50 / 288.04} \\
+\code{nopace\_n100k} & \en{100000} & — & \en{2.81 / 3.68} & \en{35569.32} & — & \en{23.0 / 27.6 / 48.7} & \en{13/100000 (0.013\%)} & \en{297.70 / 287.97} \\
+\code{nopace\_n250k} & \en{250000} & — & \en{8.76 / 9.81} & \en{28543.30} & — & \en{28.0 / 40.1 / 65.4} & \en{60/250000 (0.024\%)} & \en{437.25 / 427.31} \\
+\bottomrule
+\multicolumn{9}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*$مقدار اول اوج \en{RSS} نمونه‌بردار خارجی (\code{rss\_peak\_mb}، مطابق شکل~\ref{fig:bench-base-mem}) و مقدار دوم اوج داخلی سیستم‌عامل (\code{os\_peak\_wset\_mb}) بر حسب \en{MiB} است. توان واقعی بر مبنای زمان حالت پایدار (\code{steady\_state\_elapsed\_s}، بدون سربار راه‌اندازی \en{0.63} تا \en{0.67} ثانیه) محاسبه شده است؛ توان پایان‌به‌پایان در \code{rate\_400\_n100k} برابر \en{399.57}، در \code{nopace\_n100k} برابر \en{27207.22} و در \code{nopace\_n250k} برابر \en{25482.98} تراکنش بر ثانیه است.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.86\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/baseline/01_throughput_vs_requested.png}
+  \caption{توان عملیاتی واقعی در برابر نرخ درخواستی (حالت کنترل‌شده و بیشینه خام \code{--no-pace})}
+  \label{fig:bench-base-tp}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/baseline/02_latency_percentiles_by_rate.png}
+  \caption{صدک‌های تأخیر تک‌تراکنش (\en{p50} تا \en{p99.9}، مقیاس لگاریتمی)}
+  \label{fig:bench-base-lat}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/baseline/03_memory_rss_trend.png}
+  \caption{روند حافظه \en{RSS} در برابر تعداد تراکنش‌های پردازش‌شده}
+  \label{fig:bench-base-mem}
+\end{subfigure}
+\caption{نتایج توان عملیاتی، تأخیر و مصرف حافظه موتور استریم در پروفایل \lr{Baseline}.}
+\label{fig:bench-baseline}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{تست شاخص داک (\en{100000} تراکنش با نرخ \en{400 TPS}):} در \code{rate\_400\_n100k}، سامانه بدون عقب‌ماندگی به توان پایدار \en{401.01} (\en{1.0025x}) و توان پایان‌به‌پایان \en{399.57} تراکنش بر ثانیه در \en{249.37} ثانیه پایدار (\en{250.27} ثانیه کل) دست یافت؛ تأخیر میانگین \en{51.3}، \en{p99=197.6}، \en{p99.9=279.2} میکروثانیه و بیشینه مطلق \en{97.1} میلی‌ثانیه بود. در تمامی نرخ‌های کنترل‌شده تا \en{5000 TPS} نیز نسبت توان به نرخ درخواستی بالاتر از \en{1.00} (\en{1.0025x} تا \en{1.0331x}) باقی ماند.
+  \item \textbf{حالت بدون محدودیت نرخ (\code{--no-pace}):} در \code{nopace\_n100k}، توان خام به \en{35569.32 TPS} (\en{88.9x} نرخ \en{400} و \en{7.11x} نرخ \en{5000}) رسید و در \code{nopace\_n250k} به \en{28543.30 TPS} (\en{71.4x} نرخ \en{400} و \en{5.71x} نرخ \en{5000}؛ افت \en{-19.75\%} نسبت به \en{100000}) کاهش یافت. کاهش \en{p50} و \en{p99} در نرخ‌های بالاتر (از \en{31.0/197.6} در \en{400 TPS} به \en{23.0/48.7} میکروثانیه در \code{nopace\_n100k}؛ شکل~\ref{fig:bench-base-lat}) ناشی از حذف توقف‌های خواب میان رویدادها و گرم ماندن کش پردازنده است.
+  \item \textbf{رشد حافظه و دم تأخیر:} حافظه پایه پس از بارگذاری ماژول‌ها \en{74.2} تا \en{74.5 MiB} است. از \en{100000} به \en{250000} تراکنش، با وجود اشباع کاربران (\en{19896} به \en{20125}؛ تنها \en{+229})، اوج حافظه داخلی از \en{287.97} به \en{427.31 MiB} (\en{+139.34 MiB} معادل \en{974} بایت به ازای هر تراکنش اضافی) و بیشینه مطلق تأخیر از \en{87.8} به \en{199.1} میلی‌ثانیه (\en{p99.9=124.5} میکروثانیه) رشد کرد. به‌دلیل کوتاه بودن افق زمانی جریان نسبت به \code{TTL=604800} ثانیه (\en{0} حذف \en{TTL/LRU})، مبالغ یکتا در \code{amount\_times} هر کاربر تا سقف \en{200} انباشته می‌شوند؛ افت عمودی انتهای سه منحنی در شکل~\ref{fig:bench-base-mem} ناشی از نمونه‌برداری خارجی هنگام بسته شدن فرایند است.
+  \item \textbf{قطعی‌بودن، نرخ بررسی و \en{Schema Drift}:} در هر \en{4/4} اجرای \en{100000}تایی، خروجی دقیقاً یکسان بود: \en{13/100000} پرچم (\en{0.013\%} نرخ بررسی؛ تنها \code{S2=13}، مبلغ \en{1851.14} از \en{15554285.72} معادل \en{0.0119\%})، \en{33} مورد \code{MEDIUM} (\code{S5=S7=33}) و \en{33434/100000} (\en{33.43\%}) دسته دیده‌نشده (\code{travel=16827}، \code{restaurants=16607}). در \code{nopace\_n250k} نیز تنها \code{S2=60} (\en{60/250000}؛ \en{0.024\%}، مبلغ \en{10027.68} از \en{38841504.94} معادل \en{0.0258\%}) و \en{70} مورد \code{MEDIUM} (\code{S5=S7=70}) با \en{82922/250000} (\en{33.17\%}) دسته دیده‌نشده ثبت شد و سیگنال‌های \code{S1}، \code{S3}، \code{S4} و \code{S6} در تمام اجراها صفر ماندند.
+\end{itemize}

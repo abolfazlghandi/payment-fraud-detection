@@ -1,0 +1,206 @@
+% Compile with XeLaTeX (run twice on first build to resolve cross-references)
+\documentclass[10pt,a4paper]{article}
+
+% --- Page Geometry & Margins ---
+\usepackage[
+  a4paper,
+  top=1.8cm,
+  bottom=1.8cm,
+  left=1.8cm,
+  right=1.8cm,
+  footskip=0.7cm
+]{geometry}
+
+% --- Math, Tables, Figures & Layout ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{../artifacts/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[export]{adjustbox}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{etoolbox}
+\usepackage{listings}
+
+% --- Minimal Formal Color Palette (aligned with repository plots) ---
+\definecolor{primary}{HTML}{1F4E79}
+\definecolor{secondary}{HTML}{D95F02}
+\definecolor{accent}{HTML}{2E8B57}
+\definecolor{danger}{HTML}{B22222}
+\definecolor{rowtint}{HTML}{F4F7FA}
+\definecolor{rulegray}{HTML}{CBD2D9}
+\definecolor{muted}{HTML}{52606D}
+
+% --- Captions & Subcaptions ---
+\usepackage[
+  font={footnotesize},
+  labelfont={bf,color=primary},
+  labelsep=colon,
+  skip=3pt
+]{caption}
+\usepackage[
+  font={scriptsize},
+  labelfont={bf,color=primary},
+  skip=2pt
+]{subcaption}
+
+% --- Compact Float Placement (tuned for 23 figures) ---
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+
+% --- Table & Paragraph Spacing ---
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\aboverulesep}{1.5pt}
+\setlength{\belowrulesep}{1.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt plus 1pt minus 0.5pt}
+\linespread{1.15}
+\raggedbottom
+
+% --- Overfull/Underfull Suppression ---
+\emergencystretch=1.5em
+\hfuzz=0.5pt
+\hbadness=2500
+\vbadness=2500
+
+% --- Compact Lists ---
+\setlist[itemize]{nosep, topsep=2pt, partopsep=0pt, leftmargin=1.4em}
+\setlist[enumerate]{nosep, topsep=2pt, partopsep=0pt, leftmargin=1.6em}
+
+% --- Section Headings ---
+\titleformat{\section}
+  {\large\bfseries\color{primary}}
+  {\thesection.}{0.5em}{}[\vspace{1.5pt}{\color{primary}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{primary!85!black}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{2.5pt plus 0.5pt minus 0.5pt}
+
+\titleformat{\subsubsection}
+  {\small\bfseries\color{muted}}
+  {\thesubsubsection}{0.4em}{}
+\titlespacing*{\subsubsection}{0pt}{5pt plus 1pt minus 1pt}{1.5pt}
+
+% --- Compact Table of Contents ---
+\setcounter{tocdepth}{1}
+\makeatletter
+\patchcmd{\l@section}{1.0em \@plus\p@}{0.18em \@plus 1\p@}{}{}
+\makeatother
+
+% --- Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\textcolor{muted}{\footnotesize \thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Code Listings ---
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{rowtint},
+  frame=single,
+  rulecolor=\color{rulegray},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  framexleftmargin=2pt,
+  framexrightmargin=2pt
+}
+
+% --- Hyperref & Bookmark (must be loaded before xepersian) ---
+\usepackage[
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdfencoding=auto,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  plainpages=false,
+  pdfpagelabels=true,
+  pdftitle={تحلیل رفتاری تراکنش‌های پرداخت و طراحی سامانه تشخیص تقلب (آفلاین و آنلاین)},
+  pdfsubject={Snapp Cab | Fraud and Risk Team Technical Report}
+]{hyperref}
+\usepackage{bookmark}
+
+% --- XePersian & Fonts (must be loaded LAST) ---
+\usepackage{xepersian}
+
+% Explicit synthetic shapes prevent missing m/it, bx/n, bx/it warnings for BNazanin
+\settextfont[
+  Scale=1.12,
+  BoldFont=BNazanin,
+  BoldFeatures={FakeBold=1.4},
+  ItalicFont=BNazanin,
+  ItalicFeatures={FakeSlant=0.18},
+  BoldItalicFont=BNazanin,
+  BoldItalicFeatures={FakeBold=1.4, FakeSlant=0.18},
+  SlantedFont=BNazanin,
+  SlantedFeatures={FakeSlant=0.18}
+]{BNazanin}
+
+% Use Times New Roman for digits because BNazanin lacks U+066A and U+066B
+\setdigitfont[Scale=0.96]{Times New Roman}
+\makeatletter
+\@ifundefined{setmathdigitfont}{}{\setmathdigitfont[Scale=0.96]{Times New Roman}}
+\makeatother
+
+\setlatintextfont[Scale=0.94]{Times New Roman}
+\setmonofont[Scale=0.84]{Consolas}
+
+% Compatibility guard for newer array/bidi \@@array on older LaTeX2e formats
+\ExplSyntaxOn
+\cs_if_exist:NF \tbl_save_outer_table_cols:
+  { \cs_new_protected:Npn \tbl_save_outer_table_cols: {} }
+\cs_if_exist:NF \tbl_restore_outer_table_cols:
+  { \cs_new_protected:Npn \tbl_restore_outer_table_cols: {} }
+\ExplSyntaxOff
+
+% --- Custom Table Column Types & Helper Macros ---
+\newcolumntype{P}{>{\raggedleft\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\DeclareRobustCommand{\code}[1]{\lr{\texttt{#1}}}
+\DeclareRobustCommand{\en}[1]{\lr{#1}}
+
+% =============================================================================
+\begin{document}
+
+\input{sections/01_intro_and_schema}
+\input{sections/02_data_and_baseline}
+\input{sections/03a_hypotheses_and_graph}
+\input{sections/03b_deep_dive}
+\input{sections/04_methodology_and_scoring}
+\input{sections/05_results_and_cases}
+\input{sections/06_offline_online_and_streaming}
+\input{sections/07a_benchmark_baseline}
+\input{sections/07b_benchmark_adaptive}
+\input{sections/08_mlops_and_conclusion}
+
+\end{document}

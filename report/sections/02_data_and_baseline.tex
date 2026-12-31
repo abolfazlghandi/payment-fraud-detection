@@ -1,0 +1,135 @@
+\section{کنترل کیفیت داده}
+\label{sec:data-quality}
+
+\begin{itemize}
+  \item \textbf{کامل بودن و یکتایی:} تمامی \en{50000} سلول (\en{5000} سطر در \en{10} ستون) معتبر و بدون مقدار گمشده (\en{0/50000}) است؛ ردیف کاملاً تکراری (\en{0/5000})، شناسه \code{transaction\_id} تکراری (\en{0/5000}؛ بازه پیوسته \code{TX10000} تا \code{TX14999}) و مبلغ صفر یا منفی (\en{0/5000}) وجود ندارد.
+  \item \textbf{نامرتبی زمانی و الزام \en{UTC}:} سطرهای خام مرتب زمانی نیستند و \en{2483/4999} جفت متوالی (\en{49.67\%}) معکوس‌اند؛ بنابراین مرتب‌سازی پایدار بر اساس \code{timestamp} (\en{UTC}) پیش از محاسبه هر ویژگی علّی یا پنجره لغزان الزامی است.
+  \item \textbf{بازه زمانی و دقت میکروثانیه:} بازه داده از \code{2025-08-04T19:50:12.361923+00:00} تا \code{2025-08-11T18:28:12.368652+00:00} (\en{6.94} روز معادل \en{166.63} ساعت) است. تمام \en{5000/5000} ردیف (\en{100.0\%}) دارای \en{6} رقم کسری میکروثانیه غیرصفر و زمان‌برچسب یکتا هستند. پس از مرتب‌سازی، میانگین فاصله بین دو تراکنش \en{120.00} و میانه آن \en{60.01} ثانیه است.
+  \item \textbf{عدم اعتبار \code{local\_hour}:} در \en{5000/5000} تراکنش (\en{100.0\%})، اختلاف \code{local\_hour} با ساعت \en{UTC} دقیقاً صفر است (از جمله در \en{US} با \en{2021/2021} و \en{JP} با \en{522/522})؛ این ستون کپی ساعت \en{UTC} بوده و فاقد اطلاعات منطقه زمانی است (شکل~\ref{fig:eda-ip-hour}).
+  \item \textbf{الگوی مصنوعی \code{ip\_address}:} همه \en{5000/5000} نشانی \en{IPv4} هستند و \en{4999/5000} مقدار یکتا دارند (تنها تکرار: \code{137.11.229.1} با \en{2} رخداد). اکتت آخر در \en{5000/5000} ردیف (\en{100.0\%}) برابر \code{.1} است و پرچم‌های غیرعمومی شامل خصوصی (\en{361/5000})، چندپخشی (\en{323/5000})، رزروشده (\en{309/5000}) و \en{loopback} (\en{28/5000}) دیده می‌شود؛ لذا هر دو ستون \code{ip\_address} و \code{local\_hour} از امتیازدهی آفلاین کنار گذاشته می‌شوند.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{خلاصه شاخص‌های کنترل کیفیت روی \en{5000} تراکنش آفلاین}
+\label{tab:dq-summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{r c P}
+\toprule
+\textbf{شاخص کیفیت} & \textbf{مقدار مشاهده‌شده} & \textbf{تفسیر و تصمیم مهندسی} \\
+\midrule
+سلول‌های گمشده / نامعتبر & \en{0/50000} (\en{0.0\%}) & عدم نیاز به جای‌گذاری (\en{Imputation}) \\
+سطر یا \code{transaction\_id} تکراری & \en{0/5000} (\en{0.0\%}) & چگالی کلید \en{1.00} در بازه \en{10000} تا \en{14999} \\
+جفت‌های متوالی نامرتب زمانی & \en{2483/4999} (\en{49.67\%}) & الزام مرتب‌سازی پایدار با \code{timestamp} (\en{UTC}) \\
+زمان‌برچسب با میکروثانیه (\en{6} رقم) & \en{5000/5000} (\en{100.0\%}) & صفر زمان‌برچسب تکراری؛ پشتیبانی از فرمت بدون کسری در استریم \\
+انطباق دقیق \code{local\_hour} با \en{UTC} & \en{5000/5000} (\en{100.0\%}) & افزونه کامل؛ حذف از ویژگی‌های امتیازدهی \\
+نشانی \en{IPv4} با اکتت آخر \code{.1} & \en{5000/5000} (\en{100.0\%}) & \en{4999/5000} یکتا (\en{99.98\%})؛ الگوی مصنوعی و حذف از مدل آفلاین \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../artifacts/eda/05_ip_and_hour_diagnostics.png}
+\caption{تشخیص کیفیت داده: تمرکز \en{5000/5000} اکتت آخر \en{IPv4} روی \code{.1} (چپ) و اختلاف صفر \code{local\_hour} با \en{UTC} (راست).}
+\label{fig:eda-ip-hour}
+\end{figure}
+
+\section{تحلیل اکتشافی داده‌ها}
+\label{sec:eda}
+
+\begin{itemize}
+  \item \textbf{توزیع مبلغ (\code{amount}):} تمامی \en{5000/5000} مبلغ مثبت با میانگین \en{99.27}، انحراف معیار \en{108.12}، چولگی \en{3.00} و دامنه \en{0.01} تا \en{999.99} هستند. صدک‌های کلیدی شامل \en{P1=0.99}، \en{P5=4.90}، \en{P25=28.08}، \en{P50=66.41}، \en{P75=134.17} (\en{IQR=106.10})، \en{P90=231.45}، \en{P95=295.43}، \en{P99=454.30} و \en{P99.9=999.99} است. تراکم نقطه‌ای در \en{0.99} (\en{79/5000} معادل \en{1.58\%} کمتر از \en{1}) و سقف \en{999.99} در شکل~\ref{fig:eda-amount-dist} مشهود است؛ نسبت \en{mean/median=1.49} با توزیع نمایی پس‌زمینه هم‌خوانی دارد.
+  \item \textbf{ارز، دسته و کشور:} ستون \code{currency} در \en{5000/5000} تراکنش (\en{100.0\%}) برابر \code{USD} و بدون قدرت تفکیک است. چهار دسته پذیرنده تقریباً یکنواخت توزیع شده‌اند (\en{24.14\%} تا \en{25.78\%})، در حالی که \en{US} (\en{2021/5000}؛ \en{40.42\%}) و \en{UK} (\en{1001/5000}؛ \en{20.02\%}) مجموعاً \en{60.44\%} کل حجم را تشکیل می‌دهند و \en{DE} (\en{259/5000}؛ \en{5.18\%}) کمترین سهم را دارد (شکل~\ref{fig:eda-amount-groups}).
+  \item \textbf{توزیع زمانی (\en{UTC}):} در \en{6} روز کامل (\code{2025-08-05} تا \code{2025-08-10}) حجم روزانه بین \en{662} تا \en{738} تراکنش است (میانگین کل \en{8} روز: \en{625.0}؛ روزهای ناقص ابتدا و انتها به ترتیب \en{128} و \en{555}). توزیع ساعتی نسبتاً تخت است (میانگین \en{208.3}، انحراف معیار \en{13.90}، کمینه \en{177} در ساعت \en{18} و بیشینه \en{237} در ساعت \en{2}) و شکل~\ref{fig:eda-temporal} هم‌راستا با شکل~\ref{fig:eda-ip-hour} انطباق کامل دو نمودار ساعت محلی و \en{UTC} را تأیید می‌کند.
+  \item \textbf{تکرار و اشتراک موجودیت‌ها:} از \en{5000} تراکنش، \en{3809} کاربر یکتا (فضای \en{1001} تا \en{9996}) و \en{3774} دستگاه یکتا (فضای \en{1000} تا \en{9998}) استخراج شد. برابری دقیق توزیع \code{tx\_per\_user} با \code{unique\_devices\_per\_user} و \code{tx\_per\_device} با \code{unique\_users\_per\_device} (جدول~\ref{tab:entity-cardinality} و شکل~\ref{fig:eda-entity-rep}) نشان می‌دهد هیچ جفت \code{(user\_id, device\_id)} بیش از یک‌بار تکرار نشده است؛ همچنین \en{763/3809} کاربر (\en{20.03\%}) در بیش از یک کشور تراکنش داشته‌اند و تنها \en{1/4999} نشانی \en{IP} (\en{0.02\%}) تکرار شده است.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/eda/01_amount_distribution.png}
+  \caption{توزیع مبلغ در مقیاس خطی و لگاریتمی (\en{n=5000})}
+  \label{fig:eda-amount-dist}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/eda/02_amount_by_category_and_country.png}
+  \caption{مقایسه توزیع مبلغ بر حسب دسته و کشور}
+  \label{fig:eda-amount-groups}
+\end{subfigure}
+\caption{توزیع کلی مبلغ و مقایسه آن در گروه‌های کلیدی پذیرنده و کشور.}
+\label{fig:eda-amounts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/eda/03_temporal_volume_utc.png}
+  \caption{حجم روزانه و ساعتی تراکنش‌ها بر اساس \en{UTC}}
+  \label{fig:eda-temporal}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/eda/04_entity_repetition_distributions.png}
+  \caption{توزیع تکرار و اشتراک کاربر، دستگاه، کشور و \en{IP}}
+  \label{fig:eda-entity-rep}
+\end{subfigure}
+\caption{پویایی زمانی حجم تراکنش‌ها و ساختار تکرار موجودیت‌ها.}
+\label{fig:eda-temp-entity}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{خلاصه کاردینالیتی و تکرار موجودیت‌ها (\code{entity\_cardinality\_summary.csv})}
+\label{tab:entity-cardinality}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c c c c c c P}
+\toprule
+\multicolumn{1}{c}{\textbf{شاخص}} & \textbf{موجودیت یکتا} & \textbf{میانگین} & \textbf{\en{P50}} & \textbf{\en{P95}} & \textbf{\en{P99}} & \textbf{بیشینه} & \textbf{تعداد / سهم بیشتر از \en{1}} \\
+\midrule
+\code{tx\_per\_user} & \en{3809} & \en{1.31} & \en{1} & \en{2} & \en{3} & \en{6} & \en{990/3809} (\en{25.99\%}) \\
+\code{tx\_per\_device} & \en{3774} & \en{1.32} & \en{1} & \en{2} & \en{3} & \en{6} & \en{1008/3774} (\en{26.71\%}) \\
+\code{tx\_per\_ip} & \en{4999} & \en{1.00} & \en{1} & \en{1} & \en{1} & \en{2} & \en{1/4999} (\en{0.02\%}) \\
+\code{unique\_users\_per\_device} & \en{3774} & \en{1.32} & \en{1} & \en{2} & \en{3} & \en{6} & \en{1008/3774} (\en{26.71\%}) \\
+\code{unique\_devices\_per\_user} & \en{3809} & \en{1.31} & \en{1} & \en{2} & \en{3} & \en{6} & \en{990/3809} (\en{25.99\%}) \\
+\code{unique\_countries\_per\_user} & \en{3809} & \en{1.22} & \en{1} & \en{2} & \en{3} & \en{5} & \en{763/3809} (\en{20.03\%}) \\
+\code{unique\_users\_per\_ip} & \en{4999} & \en{1.00} & \en{1} & \en{1} & \en{1} & \en{2} & \en{1/4999} (\en{0.02\%}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{خط پایه رفتاری (\texorpdfstring{\en{Baseline}}{Baseline})}
+\label{sec:behavioral-baseline}
+
+سه محور \code{merchant\_category}، \code{country} و بعد زمانی (\en{UTC}) برای مقایسه خط پایه انتخاب شدند: اولاً در پرداخت‌ها، اندازه سبد خرید و ریسک نقدشوندگی بین کالاهای روزمره و دیجیتال/جواهرات متفاوت است؛ ثانیاً ناهمگنی جغرافیایی و رفتار فرامرزی از طریق کشور سنجیده می‌شود؛ ثالثاً ساعت و روز (\en{UTC}) برای کنترل نوسانات دوره‌ای و تمایز فعالیت شبانه از ناهنجاری ضروری است (در مقابل، \code{currency} و \code{local\_hour} به‌دلیل تک‌مقداری یا افزونگی کامل کنار گذاشته شدند).
+
+مطابق جدول~\ref{tab:baseline-combined}، میانه‌های مبلغ در هر چهار دسته در بازه باریک \en{64.33} تا \en{70.30} (اختلاف \en{5.97}) و در هر شش کشور در بازه \en{63.18} تا \en{70.25} (اختلاف \en{7.07}) قرار دارند؛ اما سقف \en{999.99} در \code{groceries} (بیشینه \en{654.37}) و \code{DE} (بیشینه \en{606.29}) رخ نداده و \code{digital\_goods} و \code{electronics} دارای \en{P95} (\en{307.02} و \en{317.54}) و انحراف معیار بالاتری هستند.
+
+\begin{table}[H]
+\centering
+\caption{آمارهای خط پایه مبلغ بر حسب دسته پذیرنده (\code{baseline\_by\_category.csv}) و کشور (\code{baseline\_by\_country.csv})}
+\label{tab:baseline-combined}
+\footnotesize
+\begin{tabularx}{\textwidth}{P c c c c c c c c}
+\toprule
+\textbf{گروه} & \textbf{تعداد} & \textbf{سهم \en{(\%)}} & \textbf{میانه} & \textbf{میانگین} & \textbf{انحراف معیار} & \textbf{\en{IQR}} & \textbf{\en{P95}} & \textbf{بیشینه} \\
+\midrule
+\multicolumn{9}{r}{\textbf{\textcolor{primary}{بر حسب دسته پذیرنده (\code{merchant\_category})}}} \\
+\code{groceries} & \en{1289} & \en{25.78} & \en{70.30} & \en{97.40} & \en{94.57} & \en{106.99} & \en{286.69} & \en{654.37} \\
+\code{jewelry} & \en{1279} & \en{25.58} & \en{64.33} & \en{96.00} & \en{104.46} & \en{108.19} & \en{278.52} & \en{999.99} \\
+\code{digital\_goods} & \en{1225} & \en{24.50} & \en{65.52} & \en{101.74} & \en{118.28} & \en{101.19} & \en{307.02} & \en{999.99} \\
+\code{electronics} & \en{1207} & \en{24.14} & \en{65.97} & \en{102.22} & \en{114.53} & \en{107.34} & \en{317.54} & \en{999.99} \\
+\midrule
+\multicolumn{9}{r}{\textbf{\textcolor{primary}{بر حسب کشور (\code{country})}}} \\
+\code{US} & \en{2021} & \en{40.42} & \en{64.77} & \en{100.56} & \en{111.18} & \en{105.12} & \en{300.59} & \en{999.99} \\
+\code{UK} & \en{1001} & \en{20.02} & \en{68.67} & \en{98.98} & \en{102.78} & \en{107.66} & \en{294.04} & \en{999.99} \\
+\code{CA} & \en{690} & \en{13.80} & \en{65.52} & \en{96.92} & \en{111.55} & \en{105.21} & \en{287.83} & \en{999.99} \\
+\code{JP} & \en{522} & \en{10.44} & \en{63.18} & \en{95.86} & \en{108.18} & \en{103.66} & \en{284.95} & \en{999.99} \\
+\code{AU} & \en{507} & \en{10.14} & \en{70.25} & \en{101.95} & \en{106.60} & \en{109.12} & \en{299.65} & \en{999.99} \\
+\code{DE} & \en{259} & \en{5.18} & \en{68.83} & \en{98.20} & \en{97.85} & \en{111.22} & \en{295.29} & \en{606.29} \\
+\bottomrule
+\end{tabularx}
+\end{table}

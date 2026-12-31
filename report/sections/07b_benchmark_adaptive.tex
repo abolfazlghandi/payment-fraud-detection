@@ -1,0 +1,95 @@
+\subsection{نتایج حالت \texorpdfstring{\lr{Adaptive}}{Adaptive} و مقایسه با \texorpdfstring{\lr{Baseline}}{Baseline}}
+\label{sec:benchmark-adaptive}
+
+پروفایل \code{adaptive} (نرمال‌سازی \code{online\_welford}، فعال‌سازی \code{S8} و \code{S9}، آستانه \en{60.0} و \code{flush\_every\_n=1}) در همان \en{6} سناریو روی \en{Python 3.12.16} (\en{Windows 11}) اجرا شد و مجموعاً \en{700000} تصمیم را طی \en{375.75} ثانیه (\en{6.26} دقیقه) با وضعیت \code{ok}، هدر معتبر، صفر سطر خراب و صفر رویداد خارج از ترتیب تولید کرد (جدول~\ref{tab:bench-adaptive} و شکل~\ref{fig:bench-adaptive}).
+
+\begin{table}[H]
+\centering
+\caption{نتایج کامل محک‌زنی جریان استریم در حالت \lr{Adaptive} (\code{benchmark\_results.csv})}
+\label{tab:bench-adaptive}
+\begingroup
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{l c c c c c c c c}
+\toprule
+\multicolumn{1}{c}{\textbf{سناریو}} & \textbf{تصمیم} & \textbf{نرخ درخواستی} & \textbf{زمان پایدار / کل \en{(s)}} & \textbf{توان واقعی \en{(TPS)}} & \textbf{نسبت به درخواستی} & \textbf{تأخیر \en{p50/p95/p99} ($\mu\mathrm{s}$)} & \textbf{پرچم‌شده (\en{Review Rate})} & \textbf{اوج \en{RSS} (\en{MiB})$^*$} \\
+\midrule
+\rowcolor{rowtint}\code{rate\_400\_n100k} & \en{100000} & \en{400} & \en{249.37 / 250.26} & \en{401.01} & \en{1.0025x} & \en{33.5 / 155.9 / 203.6} & \en{63/100000 (0.063\%)} & \en{296.75 / 288.06} \\
+\code{rate\_1000\_n50k} & \en{50000} & \en{1000} & \en{49.34 / 50.20} & \en{1013.28} & \en{1.0133x} & \en{27.9 / 115.9 / 182.9} & \en{27/50000 (0.054\%)} & \en{237.11 / 232.05} \\
+\code{rate\_2500\_n100k} & \en{100000} & \en{2500} & \en{39.34 / 40.28} & \en{2541.93} & \en{1.0168x} & \en{28.3 / 57.7 / 140.0} & \en{63/100000 (0.063\%)} & \en{293.67 / 288.57} \\
+\code{rate\_5000\_n100k} & \en{100000} & \en{5000} & \en{19.35 / 20.27} & \en{5167.80} & \en{1.0336x} & \en{27.9 / 48.1 / 89.2} & \en{63/100000 (0.063\%)} & \en{293.05 / 287.90} \\
+\code{nopace\_n100k} & \en{100000} & — & \en{3.21 / 4.08} & \en{31200.09} & — & \en{26.5 / 31.6 / 53.9} & \en{63/100000 (0.063\%)} & \en{297.48 / 289.11} \\
+\code{nopace\_n250k} & \en{250000} & — & \en{9.57 / 10.66} & \en{26116.27} & — & \en{30.6 / 43.7 / 66.1} & \en{185/250000 (0.074\%)} & \en{437.37 / 427.56} \\
+\bottomrule
+\multicolumn{9}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*$مقدار اول اوج \en{RSS} نمونه‌بردار خارجی (\code{rss\_peak\_mb}، مطابق شکل~\ref{fig:bench-ad-mem}) و مقدار دوم اوج داخلی سیستم‌عامل (\code{os\_peak\_wset\_mb}) بر حسب \en{MiB} است. سربار راه‌اندازی \en{0.65} تا \en{0.68} ثانیه است؛ توان پایان‌به‌پایان در \code{rate\_400\_n100k} برابر \en{399.58}، در \code{nopace\_n100k} برابر \en{24496.71} و در \code{nopace\_n250k} برابر \en{23458.46} تراکنش بر ثانیه ثبت شد.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{مقایسه کلیدی عملکرد و نرخ ارجاع به بررسی میان \lr{Baseline} و \lr{Adaptive}}
+\label{tab:bench-compare}
+\begingroup
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{r c c c P}
+\toprule
+\textbf{شاخص (سناریو)} & \textbf{\lr{Baseline}} & \textbf{\lr{Adaptive}} & \textbf{تغییر} & \textbf{مبادله فنی (\en{Trade-off})} \\
+\midrule
+توان خام \code{nopace\_n100k} (\en{TPS}) & \en{35569.32} & \en{31200.09} & \en{-12.28\%} & سربار \en{Welford} و ارزیابی \code{S8/S9} (\en{+3.5} $\mu\mathrm{s}$ در \en{p50}) \\
+توان خام \code{nopace\_n250k} (\en{TPS}) & \en{28543.30} & \en{26116.27} & \en{-8.50\%} & کاهش شکاف نسبی با غالب شدن هزینه \en{State} \\
+تأخیر \en{p99} در \code{rate\_400\_n100k} ($\mu\mathrm{s}$) & \en{197.6} & \en{203.6} & \en{+6.0} (\en{+3.04\%}) & بسیار کمتر از بودجه \en{2500} $\mu\mathrm{s}$ (\en{8.1\%}) \\
+تأخیر \en{p99} در \code{nopace\_n100k} ($\mu\mathrm{s}$) & \en{48.7} & \en{53.9} & \en{+5.2} (\en{+10.68\%}) & هر دو همچنان زیر \en{0.06} میلی‌ثانیه \\
+اوج \code{os\_peak\_wset} در \en{250k} (\en{MiB}) & \en{427.31} & \en{427.56} & \en{+0.25} & سربار حافظه \en{Welford} (\en{6} دسته) ناچیز است \\
+نرخ بررسی در \en{100k} (\en{Review Rate}) & \en{13/100000 (0.013\%)} & \en{63/100000 (0.063\%)} & \en{4.85x} & مبلغ پرچم‌شده: \en{1851.14} به \en{27207.49} (\en{14.7x}) \\
+نرخ بررسی در \en{250k} (\en{Review Rate}) & \en{60/250000 (0.024\%)} & \en{185/250000 (0.074\%)} & \en{3.08x} & مبلغ پرچم‌شده: \en{10027.68} به \en{72969.51} (\en{7.28x}) \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.86\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/adaptive/01_throughput_vs_requested.png}
+  \caption{توان عملیاتی واقعی در برابر نرخ درخواستی (حالت کنترل‌شده و بیشینه خام \code{--no-pace})}
+  \label{fig:bench-ad-tp}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/adaptive/02_latency_percentiles_by_rate.png}
+  \caption{صدک‌های تأخیر تک‌تراکنش (\en{p50} تا \en{p99.9}، مقیاس لگاریتمی)}
+  \label{fig:bench-ad-lat}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/benchmark/adaptive/03_memory_rss_trend.png}
+  \caption{روند حافظه \en{RSS} در برابر تعداد تراکنش‌های پردازش‌شده}
+  \label{fig:bench-ad-mem}
+\end{subfigure}
+\caption{نتایج توان عملیاتی، تأخیر و مصرف حافظه موتور استریم در پروفایل \lr{Adaptive}.}
+\label{fig:bench-adaptive}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{تطابق آماری با تغییر توزیع (\en{Distribution Shift}):} میانگین مبلغ در جریان زنده (\code{global\_welford} روی \en{250000} تراکنش) برابر \en{155.37} با انحراف معیار \en{87.00} (دامنه \en{5.0} تا \en{548.84}؛ \en{+56.5\%} بالاتر از میانگین آفلاین \en{99.27}) و تعداد دسته‌های ردیابی‌شده \en{6} است. بنابراین آستانه سراسری $z \ge 3$ حدود \en{416.36} است که در نبود اسپایک‌های \en{0.99} و \en{999.99}، دم بالای توزیع جدید را بدون بازکالیبراسیون دستی پوشش می‌دهد.
+  \item \textbf{فعال‌سازی سیگنال‌ها و ارتقای سطح \code{MEDIUM}:} در هر \en{4/4} اجرای \en{100000}تایی، خروجی دقیقاً قطعی و برابر \en{63/100000} پرچم (\en{0.063\%}؛ \code{S2=13}، \code{S8=50}، \code{S9=40}) و در \en{250000}تایی برابر \en{185/250000} (\en{0.074\%}؛ \code{S2=60}، \code{S8=125}، \code{S9=100}) بود؛ تفاوت این مقادیر با مجموع سیگنال‌ها بیانگر هم‌پوشانی قابل‌توجه \code{S8} و \code{S9} است. همچنین تمام موارد \code{MEDIUM} حالت پایه (\en{33/100000} و \en{70/250000}؛ $a \ge 500$ با $z \ge 3.96$) با دریافت \code{S8} به \code{HIGH} ارتقا یافتند (\code{MEDIUM=0}). بدون برچسب واقعی، این افزایش نرخ (\en{4.85x} و \en{3.08x}) صرفاً به معنای گسترش صف بررسی (همچنان زیر \en{0.08\%}) است و نه دقت بالاتر.
+  \item \textbf{سربار ناچیز حافظه و هزینه زمانی محدود:} افزودن \code{OnlineWelfordStats} تنها \en{+0.25 MiB} در \en{250000} تراکنش به اوج حافظه داخلی افزود، اما توان خام را در \code{nopace\_n100k} به اندازه \en{-12.28\%} و در \code{nopace\_n250k} به اندازه \en{-8.50\%} کاهش داد و تأخیر بیشینه مطلق در \en{250k} را از \en{199.1} به \en{253.0} میلی‌ثانیه (\en{p99.9=113.0} $\mu\mathrm{s}$) رساند (جدول~\ref{tab:bench-compare}). در نتیجه، \code{baseline} برای تطابق مطلق با نسخه آفلاین و بیشینه توان خام، و \code{adaptive} برای پایداری در برابر تغییر توزیع جریان زنده با حاشیه ایمنی بالای \en{65x} نسبت به \en{400 TPS} بهینه است.
+\end{itemize}
+
+\section{تحلیل \texorpdfstring{\lr{Latency}}{Latency} و \texorpdfstring{\lr{Throughput}}{Throughput}}
+\label{sec:latency-throughput}
+
+\begin{itemize}
+  \item \textbf{رفتار تأخیر تک‌تراکنش (\en{p50/p95/p99}):} در هر دو پروفایل، با افزایش نرخ ورودی از \en{400} به \en{5000 TPS} و سپس \code{nopace\_n100k}، تأخیر پردازشی \emph{کاهش} می‌یابد (در \code{adaptive}: \en{p50} از \en{33.5} به \en{26.5} و \en{p99} از \en{203.6} به \en{53.9} $\mu\mathrm{s}$؛ در \code{baseline}: \en{p50} از \en{31.0} به \en{23.0} و \en{p99} از \en{197.6} به \en{48.7} $\mu\mathrm{s}$؛ شکل~\ref{fig:bench-ad-lat}). این پدیده به‌دلیل گرم ماندن کش پردازنده، توقف ورود هسته به حالت‌های کم‌مصرف (\en{C-states}) و حذف تعویض زمینه مکرر هنگام خواب میان رویدادها رخ می‌دهد. در تمام نرخ‌های کنترل‌شده، \en{p99} بسیار پایین‌تر از بودجه زمانی هر تراکنش است (\en{203.6} در برابر \en{2500} $\mu\mathrm{s}$ در \en{400 TPS} و \en{89.2} در برابر \en{200} $\mu\mathrm{s}$ در \en{5000 TPS}). اسپایک‌های نادر بیشینه مطلق (\en{87.8} تا \en{253.0} میلی‌ثانیه؛ صدک \en{p99.9} زیر \en{326} $\mu\mathrm{s}$) ناشی از جمع‌آوری زباله پایتون (\en{GC})، تخصیص حافظه یا زمان‌بندی سیستم‌عامل هستند.
+  \item \textbf{توان عملیاتی واقعی در برابر نرخ درخواستی:} در هر \en{4} سناریوی کنترل‌شده (\en{400}، \en{1000}، \en{2500} و \en{5000 TPS})، نسبت توان واقعی پایدار به نرخ درخواستی برای هر دو پروفایل اندکی بالاتر از \en{1.00} (\en{1.0025x} تا \en{1.0336x}؛ شکل~\ref{fig:bench-ad-tp}) بود که نشان می‌دهد سامانه با نرخ مولد هم‌گام مانده و صف معوقه‌ای تشکیل نشده است. در حالت \code{--no-pace}، ظرفیت خام در \en{100000} تراکنش معادل \en{88.9x} (\code{baseline}) و \en{78.0x} (\code{adaptive}) نسبت به نرخ هدف \en{400 TPS} است (در \en{250000}: \en{71.4x} و \en{65.3x}). مقایسه توان عملیاتی با حد تئوری $1/\bar{L}$ (که $\bar{L}$ میانگین تأخیر پردازش است) نشان می‌دهد در \code{nopace\_n100k} حدود \en{90.9\%} تا \en{91.6\%} زمان صرف حلقه پردازش و باقی (\en{8.4\%} تا \en{9.1\%}) صرف سربار خواندن از پایپ و مولد می‌شود. افت توان از \en{100k} به \en{250k} (\en{-19.75\%} در پایه و \en{-16.29\%} در انطباقی) با افزایش عمق \code{amount\_times} هر کاربر هم‌راستاست.
+  \item \textbf{روند رشد حافظه \en{RSS} و نقش \en{Eviction}:} در تمام اجراها، تعداد حذف‌های \en{TTL} و \en{LRU} دقیقاً \en{0} بود؛ زیرا کلیدهای فعال در \en{250000} تراکنش (\en{20125} کاربر معادل \en{4.03\%} و \en{20025} دستگاه/\en{IP} معادل \en{4.01\%}) بسیار کمتر از سقف \code{LRU} (\en{500000}) و افق زمان رویداد جریان (\en{250} ثانیه در \en{100k} و \en{625} ثانیه در \en{250k} معادل \en{0.04\%} و \en{0.10\%}) بسیار کوتاه‌تر از \code{TTL} (\en{604800} ثانیه) است. رشد حافظه داخلی پس از اشباع کلیدها (از \en{289.11} به \en{427.56 MiB} در \code{adaptive}؛ \en{+138.44 MiB} معادل \en{968} بایت بر تراکنش، مشابه \en{974} بایت در \code{baseline}) ناشی از افزوده شدن کلیدهای مبلغ یکتا درون \code{UserState.amount\_times} (تا سقف \en{200}) است و در جریان‌های طولانی‌تر با فعال شدن \en{TTL}/\en{LRU} متوقف می‌شود.
+  \item \textbf{گلوگاه‌های احتمالی در نرخ‌های بالاتر:} (۱) \textbf{سربار \en{I/O} و \code{flush} به ازای هر سطر:} تنظیم \code{flush\_every\_n=1} یک فراخوانی سیستمی \code{write/flush} برای هر تراکنش ایجاد می‌کند که در نرخ‌های بالا (نزدیک به سقف \en{26000} تا \en{35000 TPS}) گلوگاه می‌شود؛ (۲) \textbf{پایپ استاندارد و رمزگشایی متنی:} خواندن \code{stdin} با \code{csv.reader}، تبدیل \code{UTF-8} و پارس رشته \code{ISO-8601} با \code{fromisoformat} بخش بزرگی از هزینه \en{25} تا \en{35} $\mu\mathrm{s}$ است؛ (۳) \textbf{تک‌رشته‌ای بودن و \en{GIL} پایتون:} فرایند فعلی روی یک هسته اجرا می‌شود و به سقف حدود \en{26000} تا \en{35000 TPS} محدود است؛ (۴) \textbf{سرعت مولد و \en{IPC}:} در آزمون‌های کنترل‌شده، نرخ به خروجی مولد (\code{fraud\_generator.exe}) محدود است و در حالت بدون توقف، بافر پایپ سیستم‌عامل می‌تواند فشار معکوس ایجاد کند؛ (۵) \textbf{ساختار \code{State} و \en{GC}:} پیمایش خطی \code{amount\_times} هنگام هرس (تا $W=200$ مبلغ)، سربار شیء پایتون (حدود \en{970} بایت بر تراکنش پیش از \en{TTL})، مکث‌های \en{GC} در حافظه‌های چندصد مگابایتی، و اسکن کامل $O(M)$ در حضور رویداد خارج از ترتیب.
+  \item \textbf{سه راهکار عملی مقیاس‌پذیری:} (۱) \textbf{دسته‌بندی سبک خروجی و \en{I/O} دودویی:} افزایش \code{flush\_every\_n} (مثلاً \en{32} تا \en{128} یا تایم‌اوت \en{1} میلی‌ثانیه) و استفاده از بافر بایتی/\en{Protobuf} به‌جای \code{CSV} متنی برای کاهش فراخوانی سیستمی؛ (۲) \textbf{بهینه‌سازی حلقه داغ و ساختار \code{State}:} جایگزینی \code{csv.reader} و دیکشنری تو در توی \code{amount\_times} با بازنویسی \en{Cython}/\en{Rust} یا صف تک‌دیکیو مرتب زمانی همراه با هرس $O(1)$ و کاهش پنجره \en{TTL} یا استفاده از شمارشگر فشرده؛ (۳) \textbf{مقیاس‌پذیری افقی با پارتیشن‌بندی بر اساس \code{user\_id}:} استقرار چند نمونه مستقل روی کارگزار جریان (مانند \en{Kafka}) یا موتور توزیع‌شده (\en{Flink}) با انتقال وضعیت مشترک دستگاه/\en{IP} به ذخیره‌ساز کم‌تأخیر (\en{Redis} یا \en{RocksDB}) برای عبور از مرز \en{GIL}.
+\end{itemize}

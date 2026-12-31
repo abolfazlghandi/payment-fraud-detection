@@ -1,0 +1,105 @@
+\section{مقایسه تشخیص آفلاین و آنلاین (\texorpdfstring{\en{Offline vs. Online}}{Offline vs. Online})}
+\label{sec:offline-vs-online}
+
+موتور آنلاین \code{StreamingDetector} روی همان \en{5000} تراکنش فایل خام (مرتب‌شده بر اساس \code{timestamp} \en{UTC} و \code{transaction\_id}) در دو پروفایل \code{baseline} و \code{adaptive} اجرا و با \code{artifacts/offline/decisions\_offline.csv} مقایسه شد (\code{offline\_vs\_online.json}). در حالت \code{baseline}، تطابق کامل در تصمیم، امتیاز و دلایل (\en{5000/5000}؛ $\kappa=1.0000$) حاصل شد؛ در حالی که حالت \code{adaptive} به‌دلیل فعال‌سازی دو سیگنال جدید \code{S8} و \code{S9} نرخ بررسی (\en{Review Rate}) را \en{10} برابر کرد (\en{460/5000} معادل \en{9.20\%} در برابر \en{46/5000} معادل \en{0.92\%}) و بدون از دست دادن هیچ مورد پرچم‌شده آفلاین (\en{0} مورد \code{only\_offline\_true})، \en{414} اختلاف یک‌طرفه (\en{8.28\%}) ایجاد کرد. تمام \en{9/9} بررسی سخت‌گیرانه اعتبارسنجی فایل نهایی (و \en{2/2} بررسی اطلاعاتی، کدگذاری \en{UTF-8} بدون \en{BOM}، پایان خط \en{LF}، حجم \en{69985} بایت و تطابق \en{SHA-256}) با موفقیت انجام و نسخه نهایی در \code{artifacts/decisions/decisions.csv} ذخیره شد.
+
+\begin{table}[H]
+\centering
+\caption{ماتریس توافق و شاخص‌های هم‌خوانی خروجی آفلاین با دو پروفایل آنلاین (\code{offline\_vs\_online.json}؛ \en{N=5000})}
+\label{tab:offline-online-matrix}
+\begingroup
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{l c c c c c c c c c}
+\toprule
+\multicolumn{1}{c}{\textbf{پروفایل (نرمال‌سازی)}} & \textbf{هر دو \en{T}} & \textbf{هر دو \en{F}} & \textbf{فقط آفلاین} & \textbf{فقط آنلاین} & \textbf{اختلاف} & \textbf{نرخ توافق} & \textbf{کاپای کوهن ($\kappa$)} & \textbf{تطابق امتیاز / دلیل} & \textbf{توان (\en{tx/s})} \\
+\midrule
+\rowcolor{rowtint}\code{baseline} (\code{baseline}) & \en{46} & \en{4954} & \en{0} & \en{0} & \en{0/5000 (0.00\%)} & \en{100.00\%} & \en{1.0000} (دقیق) & \en{5000} / \en{5000} & \en{45201.91} \\
+\code{adaptive} (\code{online\_welford}) & \en{46} & \en{4540} & \en{0} & \en{414} & \en{414/5000 (8.28\%)} & \en{91.72\%} & \en{0.1679} (اندک) & \en{4584} / \en{4566} & \en{35374.79} \\
+\bottomrule
+\multicolumn{10}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny یادداشت: در هر دو اجرا صفر سطر خراب، صفر رویداد خارج از ترتیب و صفر حذف \en{TTL/LRU} رخ داده است؛ مدت پردازش \en{0.111} ثانیه (\code{baseline}) و \en{0.141} ثانیه (\code{adaptive}) بود. توافق تصادفی موردانتظار ($p_e$) به ترتیب \en{0.9818} و \en{0.9005} و بیشینه اختلاف امتیاز مطلق \en{0.0} و \en{100.0} است.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\begin{itemize}
+  \item \textbf{تطابق کامل \code{baseline} (\code{discrepancies\_sample.csv}):} این فایل با حجم \en{430} بایت شامل \en{0} سطر داده (صرفاً سطر هدر \en{25} ستونه) است؛ زیرا تعداد فعال‌سازی هر \en{7} سیگنال پایه (\code{S1} تا \code{S7}) در آفلاین و آنلاین دقیقاً یکسان بود.
+  \item \textbf{تفکیک علل \en{414} اختلاف \code{adaptive}:} هر \en{414/414} مورد از نوع \code{only\_online\_true} هستند: تنها \code{S9} برابر \en{352/414} (\en{85.02\%})، تنها \code{S8} برابر \en{53/414} (\en{12.80\%}) و هم‌زمانی \code{S8} و \code{S9} برابر \en{9/414} (\en{2.17\%}). همچنین در کل دیتاست، \code{S8} جمعاً \en{77} بار (\en{15} مورد روی \en{46} ردیف ازپیش‌پرچم‌شده) و \code{S9} جمعاً \en{368} بار (\en{7} مورد روی \en{46} ردیف ازپیش‌پرچم‌شده) فعال شدند؛ همین رخدادها روی موارد ازپیش‌پرچم‌شده باعث ثبت \en{416/5000} اختلاف امتیاز برش‌خورده و \en{434/5000} اختلاف رشته دلیل (به‌جای \en{414}) شده است.
+  \item \textbf{نبود خطای \en{TTL}/پنجره:} در \en{200} نمونه طبقه‌بندی‌شده \code{discrepancies\_adaptive\_sample.csv} (\en{138} مورد \code{S9}، \en{53} مورد \code{S8} و \en{9} مورد هر دو)، هیچ اختلافی ناشی از حذف \en{TTL}/\en{LRU} یا تغییر ترتیب نبود؛ تمام \en{200/200} ردیف دارای \code{ip\_distinct\_users\_24h=1} هستند و \code{S9} منحصراً از برخورد تصادفی شناسه دستگاه (\en{139} مورد با \en{2} کاربر و \en{8} مورد با \en{3} کاربر در نمونه) ناشی شده است (جدول~\ref{tab:discrepancy-examples}).
+  \item \textbf{تغییرات لازم برای تطبیق آفلاین با آنلاین:} (۱) حذف مرتب‌سازی سراسری و کنار گذاشتن \en{6} ستون \code{offline\_*} از امتیازدهی برای اجرای تک‌گذره علّی؛ (۲) جایگزینی \code{pandas} و تاریخچه نامحدود با \code{StreamingStateStore} مبتنی بر کتابخانه استاندارد، همراه با حذف \en{TTL}، سقف \en{LRU} و مدیریت رویدادهای خارج از ترتیب؛ (۳) پشتیبانی از زمان‌برچسب بدون میکروثانیه، سطرهای خراب و مقادیر دیده‌نشده؛ (۴) افزودن پروفایل اختیاری \code{adaptive} (\code{online\_welford} و \code{S8/S9}) برای پوشش تغییر توزیع جریان زنده بدون بر هم زدن تطابق \code{baseline}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{نمونه‌های شاخص اختلاف آفلاین در برابر آنلاین \code{adaptive} (\code{discrepancies\_adaptive\_sample.csv}؛ همگی \code{only\_online\_true})}
+\label{tab:discrepancy-examples}
+\begingroup
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{l l c c c c c c l >{\raggedleft\arraybackslash}p{4.0cm}}
+\toprule
+\multicolumn{1}{c}{\textbf{شناسه}} & \multicolumn{1}{c}{\textbf{دستگاه}} & \textbf{مبلغ} & \textbf{دسته / کشور} & \textbf{امتیاز (آف $\to$ آن)} & \textbf{کاربر \en{DEV}} & \textbf{کاربر \en{IP}} & \textbf{$z$ آنلاین} & \multicolumn{1}{c}{\textbf{سیگنال جدید}} & \textbf{دلیل دقیق اختلاف} \\
+\midrule
+\code{TX14428} & \code{DEV9592} & \en{380.37} & \code{groc} / \en{UK} & \en{0 $\to$ 100} & \en{2} & \en{1} & \en{3.10} & \code{S8|S9} & هم‌زمانی جهش \en{Welford} و اشتراک دستگاه \\
+\code{TX12886} & \code{DEV3621} & \en{681.67} & \code{jew} / \en{US} & \en{30 $\to$ 90} & \en{1} & \en{1} & \en{6.66} & \code{S8} & ارتقای \code{MEDIUM} (\code{S5|S7}) با بیشترین $z$ نمونه \\
+\code{TX12342} & \code{DEV2844} & \en{381.01} & \code{jew} / \en{CA} & \en{0 $\to$ 65} & \en{2} & \en{1} & \code{None} & \code{S9} & دوره گرم‌شدن \en{Welford} ($n<100$)؛ فقط \code{S9} \\
+\code{TX12545} & \code{DEV8190} & \en{72.80} & \code{elec} / \en{DE} & \en{20 $\to$ 85} & \en{2} & \en{1} & \en{-0.31} & \code{S9} & ارتقای \code{LOW} (\code{S6}) با برخورد تصادفی دستگاه \\
+\code{TX11406} & \code{DEV2844} & \en{304.20} & \code{elec} / \en{UK} & \en{0 $\to$ 65} & \en{3} & \en{1} & \en{1.62} & \code{S9} & اشتراک \en{3} کاربر در \en{24h} (پارادوکس تولد) \\
+\bottomrule
+\multicolumn{10}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny یادداشت: \code{groc}=\code{groceries}، \code{jew}=\code{jewelry}، \code{elec}=\code{electronics}. ستون‌های «کاربر \en{DEV}» و «کاربر \en{IP}» به ترتیب \code{device\_distinct\_users\_24h} و \code{ip\_distinct\_users\_24h} هستند. زمان \code{TX12342} برابر \code{2025-08-04T22:06:12} (ابتدای دیتاست، حین \en{Warmup}) است.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\section{معماری پردازش جریان (\texorpdfstring{\en{Streaming Architecture}}{Streaming Architecture})}
+\label{sec:streaming-architecture}
+
+موتور استریم در \code{streaming.py} (نقطه ورود \code{fraud-detector}) به‌صورت تک‌گذره و خط‌به‌خط طراحی شده است و از \code{sys.stdin} (یا \code{--input}) خوانده و بلافاصله برای هر تراکنش معتبر، دقیقاً یک سطر \code{transaction\_id,fraud\_suspected} با مقدار دقیق \code{True} یا \code{False} روی \code{sys.stdout} (یا \code{--output}) منتشر می‌کند. برای حذف سربار حافظه و تأخیر ساخت \code{DataFrame}، در کل حلقه اصلی هیچ استفاده‌ای از \code{pandas} یا \code{numpy} نشده و تنها از کتابخانه استاندارد پایتون (\code{csv}، \code{datetime}، \code{collections}، \code{math}، \code{json}، \code{time}) به‌همراه \code{psutil} (صرفاً برای نمونه‌برداری دوره‌ای \en{RSS}) استفاده شده است.
+
+\begin{itemize}
+  \item \textbf{جریان بدون بافر و \en{flush} فوری:} خواندن ورودی با \code{csv.reader(iter(in\_stream.readline, ""))} انجام می‌شود تا بافر پیش‌خوان حذف گردد. خروجی روی \code{UTF-8} با پایان خط \code{LF} و \code{line\_buffering} تنظیم شده و با \code{flush\_every\_n=1} (پیش‌فرض) هر تصمیم بلافاصله پس از امتیازدهی علّی (صرفاً با اطلاعات تا همان لحظه) \en{flush} می‌شود؛ خطای \code{BrokenPipeError} نیز به‌صورت ایمن مدیریت می‌گردد.
+  \item \textbf{اعتبارسنجی هدر و مقاومت در برابر سطر خراب:} تابع \code{\_resolve\_header\_indices} نشانگر \en{BOM} ابتدا را حذف و ستون‌ها را با نام (مستقل از ترتیب) نگاشت می‌کند؛ در صورت کمبود ستون الزامی، پیش از نوشتن هر خروجی در \code{stdout} با کد خروج \en{2} متوقف می‌شود. سطرهای خالی، ناقص، دارای شناسه خالی، هدر تکراری، مبلغ غیرعددی/\code{NaN}/\code{inf} و زمان‌برچسب نامعتبر بدون توقف برنامه رد و شمارش می‌شوند (حداکثر \en{MAX\_MALFORMED\_LOGS=20} هشدار).
+  \item \textbf{تطابق با فرمت زمان و مقادیر دیده‌نشده:} تابع \code{parse\_utc\_timestamp} از طریق \code{datetime.fromisoformat} هر دو فرمت با میکروثانیه و بدون میکروثانیه، پسوند \code{Z} و آفست‌های منطقه زمانی را به زمان یونیکس \en{UTC} تبدیل می‌کند (زمان‌های بدون منطقه زمانی \en{UTC} فرض می‌شوند). مقادیر خارج از مجموعه شناخته‌شده (مانند دسته‌های \code{travel} و \code{restaurants} در جریان مولد) باعث خطا نمی‌شوند؛ در پروفایل \code{baseline} صرفاً \code{S7} را فعال نمی‌کنند، در \code{adaptive} به آمار سراسری \en{Welford} برمی‌گردند و در شمارنده‌های کران‌دار (\code{MAX\_TRACKED\_UNSEEN\_KEYS=100}؛ گزارش \en{20} مقدار برتر) ثبت می‌شوند.
+  \item \textbf{جداسازی کامل متریک‌ها در \code{stderr}:} برای خالص ماندن مطلق \code{stdout} به‌عنوان \code{CSV}، تمامی لاگ‌ها، گزارش پیشرفت دوره‌ای (هر \en{10000} رویداد) و خروجی نهایی \code{JSON} با پیشوند \code{STREAM\_METRICS\_JSON=} (با \code{allow\_nan=False}؛ قابل غیرفعال‌سازی با \code{--quiet-metrics}) منحصراً در \code{sys.stderr} نوشته می‌شوند. تأخیر تک‌رویداد با \code{time.perf\_counter\_ns()} و نمونه‌بردار مخزنی الگوریتم \en{R} (\code{LatencyReservoir} با ظرفیت \en{100000}، \code{seed=42}) ثبت و در قالب صدک‌های \en{p50} تا \en{p99.9} بر حسب میکروثانیه (به‌همراه گزینه‌های \code{--metrics-out} و \code{--audit-out}) گزارش می‌گردد.
+\end{itemize}
+
+\section{مدیریت وضعیت و حافظه (\texorpdfstring{\en{State \& Memory Management}}{State and Memory Management})}
+\label{sec:state-memory}
+
+ماژول \code{state.py} وضعیت تاریخی را در کلاس \code{StreamingStateStore} با استفاده از سه اندیس \code{OrderedDict} (\code{\_users}، \code{\_devices} و در صورت فعال بودن \code{track\_ips=True} اندیس \code{\_ips}) و صف‌های \code{deque} (با \code{\_\_slots\_\_} برای کاهش سربار هر شیء پایتون) نگهداری می‌کند. هر پنجره زمانی بر مبنای \textbf{زمان رویداد (\en{Event Time})} محاسبه می‌شود: \en{3600} ثانیه (\en{1h})، \en{86400} ثانیه (\en{24h}، شامل تست کارت و کاربران یکتای دستگاه/\en{IP}) و \en{604800} ثانیه (\en{7d}، شامل پنجره بلندمدت، تکرار مبلغ کاربر و \en{TTL}). متد \code{observe\_and\_extract} ابتدا شمارنده‌ها و امتیاز $z$ پیش‌ازبه‌روزرسانی را استخراج و سپس وضعیت را به‌روزرسانی می‌کند تا نشت زمانی صفر بماند.
+
+\begin{itemize}
+  \item \textbf{تاریخچه نگهداری‌شده هر موجودیت:} برای \code{UserState}: آخرین زمان و کشور، سه صف \code{tx\_times}، \code{micro\_times} و \code{micro\_spike\_times} (هرکدام \code{deque(maxlen=200)}) و نقشه \code{amount\_times: OrderedDict[int, deque]} (مبلغ به سنت؛ سقف \en{200} مبلغ یکتا و \en{200} زمان به ازای هر مبلغ). برای \code{DeviceState}: آخرین زمان و کشور، \code{tx\_times}، \code{micro\_times} و \code{user\_last\_seen: OrderedDict[str, float]} (پنجره \en{24h}، سقف \en{200} کاربر). برای \code{IpState}: آخرین زمان، \code{tx\_times} و \code{user\_last\_seen} (هر دو \en{24h}).
+  \item \textbf{آمار آنلاین \en{Welford} و رویداد خارج از ترتیب:} در حالت \code{online\_welford}، میانگین و واریانس تک‌گذره پایدار در \code{global\_amount\_stats} و \code{category\_amount\_stats} (سقف \en{LRU} برابر \code{\_max\_categories=1000}) با دوره گرم‌شدن \code{welford\_min\_samples=100} نگهداری می‌شود. در صورت ورود رویداد خارج از ترتیب ($t < t_{\mathrm{last}}$)، پرچم \code{is\_out\_of\_order\_event=True}، فاصله زمانی \code{None} و تغییر کشور \code{False} ثبت شده و شمارش در بازه $[t-\Delta, t]$ بدون تغییر ترتیب صف انجام می‌گیرد؛ رویدادهای قدیمی‌تر از $\mathrm{watermark} - 300\mathrm{s}$ به‌عنوان \code{late\_events} شمارش می‌شوند.
+  \item \textbf{سیاست‌های حذف \en{TTL} و \en{LRU} و سقف کلیدها:} (۱) \textbf{\en{LRU}:} در هر سه اندیس اصلی، با رسیدن تعداد کلیدها به بیش از \code{max\_entities\_per\_\allowbreak index=500000}، قدیمی‌ترین کلیدِ بدون استفاده بلافاصله با \code{popitem(last=False)} حذف می‌شود (هر مشاهده جدید کلید را با \code{move\_to\_end} به انتها می‌برد). همین سقف \en{LRU} با اندازه $W=200$ روی \code{amount\_times} و \code{user\_last\_seen} نیز اعمال می‌شود. (۲) \textbf{\en{TTL}:} علاوه بر هرس تنبل (\en{lazy prune}) هنگام دسترسی به هر موجودیت، هر \code{cleanup\_interval\_events=10000} رویداد، تمام کلیدهای با \code{last\_ts < watermark - 604800} حذف می‌شوند؛ در نبود رویداد خارج از ترتیب، پیمایش از ابتدای \code{OrderedDict} با توقف زودهنگام و در غیر این صورت با اسکن کامل اندیس انجام می‌شود.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{پیچیدگی زمانی و فضایی به ازای هر تراکنش و رفتار رشد حافظه ($W=200$، $M=500000$، $C=1000$، $I=10000$)}
+\label{tab:state-complexity}
+\begingroup
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{r c c P}
+\toprule
+\textbf{عملیات / ساختار} & \textbf{زمان (متوسط / بدترین)} & \textbf{فضای کل} & \textbf{توضیح و رفتار در استریم طولانی} \\
+\midrule
+جست‌وجو، \code{move\_to\_end} و حذف \en{LRU} & $O(1)$ / $O(1)$ & $O(M)$ کلید & مستقل از طول کل جریان $N$ \\
+هرس و شمارش \code{UserState} & $O(k_a) \le O(W)$ & $O(M \cdot W^2)^*$ & $k_a \le 200$ مبلغ یکتا؛ $O(1)$ ثابت برای $W$ کران‌دار \\
+هرس و شمارش \code{DeviceState} / \code{IpState} & $O(k_u) \le O(W)$ & $O(M \cdot W)$ & $k_u \le 200$ کاربر یکتا در پنجره \en{24h} \\
+به‌روزرسانی \code{OnlineWelfordStats} & $O(1)$ / $O(1)$ & $O(C)$ & حداکثر \en{1000} دسته فعال با \en{LRU} \\
+حذف دوره‌ای \en{TTL} (هر $I$ رویداد) & $O(1)$ سرشکن / $O(M)$ & $O(1)$ کمکی & مسیر سریع در نبود \en{OOO}؛ اسکن کامل $O(M)$ در حضور \en{OOO} \\
+مخزن تأخیر و شمارنده \en{Drift} & $O(1)$ / $O(1)$ & $O(R)$ & ثابت و کران‌دار ($R=100000$ نمونه؛ \en{100} کلید دیده‌نشده) \\
+\bottomrule
+\multicolumn{4}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*$در بدترین حالت نظری، هر کاربر می‌تواند هم‌زمان $W=200$ مبلغ یکتا و در هرکدام $W=200$ زمان داشته باشد. در استریم‌های طولانی ($N \to \infty$)، حافظه ابتدا با ورود کلیدها و صف‌های جدید رشد می‌کند، اما با عبور افق زمانی از \en{TTL} (\en{7} روز) یا پر شدن سقف \en{LRU} ($M=500000$ در هر اندیس) به سطح پایدار و کران‌دار می‌رسد (در نرخ‌های بسیار بالا با بازه زمانی کوتاه‌تر از \en{7} روز، پیش از فعال شدن \en{TTL}، رشد حافظه عمدتاً از افزوده شدن مبالغ یکتا در \code{amount\_times} تا سقف $W=200$ ناشی می‌شود).}
+\end{tabularx}
+\endgroup
+\end{table}

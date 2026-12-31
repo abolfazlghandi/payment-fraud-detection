@@ -1,0 +1,157 @@
+\section{مهندسی ویژگی‌ها}
+\label{sec:feature-engineering}
+
+ویژگی‌ها در ماژول \code{features.py} در سه لایه مجزا (\en{10} نقطه‌ای، \en{15} علّی و \en{6} آماری/گرافی صرفاً آفلاین؛ مجموعاً \en{31} ستون) تعریف شده‌اند. پنج فیلد دارای آرتیفکت یا واریانس صفر (\code{local\_hour}، \code{currency}، \code{ip\_address}، \code{timestamp\_microsecond} و \code{transaction\_id\_order}) مطابق \code{config.yaml} از ویژگی‌های ریسک حذف شده‌اند. برای تضمین \textbf{نبود نشت زمانی (\en{No-Lookahead})}، دیتاست آفلاین ابتدا به‌صورت صعودی بر اساس \code{timestamp} (\en{UTC}) مرتب می‌شود (عدم یکنوایی باعث \code{ValueError} می‌گردد) و \code{CausalHistoryTracker.observe\_and\_extract} ابتدا حافظه گذشته را پرس‌وجو کرده و سپس رویداد جاری را درج می‌کند؛ ستون‌های \code{offline\_*} نیز صرفاً برای ممیزی ساخته شده و هرگز وارد امتیازدهی نمی‌شوند.
+
+\begin{table}[H]
+\centering
+\caption{مشخصات دقیق ویژگی‌های پیاده‌سازی‌شده در \code{features.py} (مجموعاً \en{31} ستون در \en{3} لایه)}
+\label{tab:features-summary}
+\begingroup
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.04}
+\scriptsize
+\begin{tabularx}{\textwidth}{l c c P}
+\toprule
+\multicolumn{1}{c}{\textbf{نام ویژگی (در \code{features.py})}} & \textbf{تعریف / فرمول دقیق} & \textbf{نوع} & \textbf{هدف تحلیلی / عملیاتی} \\
+\midrule
+\code{amount\_cents} & $\mathrm{round}(a \times 100)$ & نقطه‌ای & حذف خطای ممیز شناور در تطابق دقیق مبلغ \\
+\code{log1p\_amount} & $\ln(1 + \max(a, 0))$ & نقطه‌ای & کاهش چولگی راست برای نمایش و تشخیص \\
+\code{is\_point\_spike\_low} & $|a - 0.99| \le 0.0001$ & نقطه‌ای & شناسایی اسپایک نقطه‌ای خرد (ورودی \code{S3}) \\
+\code{is\_point\_spike\_high} & $|a - 999.99| \le 0.0001$ & نقطه‌ای & شناسایی اسپایک سقف مبلغ (ورودی \code{S1}) \\
+\code{is\_micro\_amount} & $a < 1.0$ & نقطه‌ای & تغذیه شمارنده‌های تست کارت (\code{S4}) \\
+\code{is\_extreme\_tail} & $a \ge 500.0$ & نقطه‌ای & جداسازی دم بالای مبلغ (ورودی \code{S5}) \\
+\code{is\_high\_risk\_category} & $c \in \{\mathrm{dg},\, \mathrm{elec},\, \mathrm{jew}\}^*$ & نقطه‌ای & تعدیل‌گر دسته‌های پرریسک (ورودی \code{S7}) \\
+\code{exp\_neg\_log\_survival} & $a / 96.10$ & نقطه‌ای & شدت دم نسبت به مقیاس نمایی مقاوم \\
+\code{utc\_hour} & ساعت \en{UTC} از \code{timestamp} & نقطه‌ای & توصیف زمانی (بدون وزن در امتیاز پایه) \\
+\code{is\_night\_utc} & $h \in \{0, 1, 2, 3, 4, 5\}$ & نقطه‌ای & شاخص فعالیت شبانه \en{UTC} (بدون وزن پایه) \\
+\midrule
+\code{user\_prior\_tx\_count\_\{1h,24h,7d\}} & شمارش پیشین در \en{3600/86400/604800s} & علّی & پایش حجم و شتاب تراکنش کاربر \\
+\code{user\_\{gap\_seconds,country\_switched\}} & $t - t_{\mathrm{last}}$ و $g \ne g_{\mathrm{last}}$ & علّی & فاصله متوالی و تغییر کشور (ورودی \code{S6}) \\
+\code{user\_prior\_same\_amount\_count\_\{24h,7d\}} & تکرار پیشین \code{amount\_cents} کاربر & علّی & کشف تکرار دقیق مبلغ (ورودی \code{S2}) \\
+\code{user\_prior\_micro\_count\_24h} & شمارش پیشین $a<1$ کاربر در \en{24h} & علّی & تشخیص پیگیری پس از تست کارت (\code{S4}) \\
+\code{user\_prior\_micro\_spike\_count\_7d} & شمارش پیشین \en{0.99} کاربر در \en{7d} & علّی & ممیزی تکرار اسپایک خرد کاربر \\
+\code{device\_prior\_tx\_count\_\{1h,7d\}} & شمارش پیشین دستگاه در \en{1h/7d} & علّی & پایش شتاب تراکنش روی دستگاه \\
+\code{device\_\{gap\_seconds,country\_switched\}} & $t - t_{\mathrm{last}}$ و $g \ne g_{\mathrm{last}}$ & علّی & فاصله و تغییر کشور دستگاه (ورودی \code{S6}) \\
+\code{device\_prior\_micro\_count\_24h} & شمارش پیشین $a<1$ دستگاه در \en{24h} & علّی & پایش تست کارت در سطح دستگاه \\
+\code{is\_out\_of\_order\_event} & $t < t_{\mathrm{last}}$ کاربر یا دستگاه & علّی & علامت‌گذاری رویداد خارج از ترتیب \\
+\midrule
+\code{offline\_cat\_amount\_pct\_rank} & رتبه صدکی $a$ درون دسته $c$ & آماری & ممیزی آفلاین (خارج از امتیازدهی) \\
+\code{offline\_cat\_robust\_z\_raw} & $0.6745(a - m)/\mathrm{MAD}$ درون $c$ & آماری & امتیاز $z$ مقاوم (خارج از امتیازدهی) \\
+\code{offline\_\{user,device\}\_total\_tx\_count} & کل تراکنش‌های موجودیت در دیتاست & آماری & تکمیل مطالعات موردی (خارج از امتیازدهی) \\
+\code{offline\_ud\_component\_size} & اندازه مؤلفه گراف دوبخشی کاربر--دستگاه & آماری & بافت شبکه‌ای (خارج از امتیازدهی) \\
+\code{offline\_user\_has\_low\_and\_high\_spike} & وجود هم‌زمان \en{0.99} و \en{999.99} کاربر & آماری & ممیزی هم‌پوشانی (خارج از امتیازدهی) \\
+\bottomrule
+\multicolumn{4}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*a$: مبلغ، $c$: دسته، $g$: کشور، $t$: زمان، $h$: ساعت، $m$: میانه دسته؛ \code{dg}=\code{digital\_goods}، \code{elec}=\code{electronics}، \code{jew}=\code{jewelry}. در رویداد خارج از ترتیب، \code{gap\_seconds} برابر \code{None} و \code{country\_switched} برابر \code{False} می‌شود.}
+\end{tabularx}
+\endgroup
+\end{table}
+
+\section{معماری الگوریتم تشخیص}
+\label{sec:algorithm-architecture}
+
+الگوریتم بر پایه یک \textbf{موتور امتیازدهی تجمعی قانون‌محور و تنظیم‌پذیر (\code{config.yaml})} طراحی شده است که در آن هر دو پایپ‌لاین آفلاین (\code{score\_feature\_dataframe}) و آنلاین (استریم) دقیقاً یک تابع مشترک (\code{score\_transaction\_features} در \code{scoring.py}) را فراخوانی می‌کنند. ویژگی‌های علّی توسط \code{CausalHistoryTracker} با \code{OrderedDict} (پشتیبانی از \en{LRU} با سقف \en{500000} کلید و \en{TTL} برابر \en{604800} ثانیه در استریم) و صف‌های \code{deque} (حداکثر \en{200} رویداد به ازای هر موجودیت) نگهداری می‌شوند.
+
+\begin{itemize}
+  \item \textbf{عدم دسترسی به برچسب واقعی:} در غیاب \en{Ground Truth}، مدل‌های جعبه‌سیاه بدون نظارت (مانند \en{Isolation Forest} یا خودرمزگذارها) مستعد امتیازدهی به آرتیفکت‌های داده و دشواری در کالیبراسیون آستانه‌اند؛ در حالی که وزن‌های این سامانه مستقیماً بر شواهد آماری بخش‌های قبل قفل شده‌اند.
+  \item \textbf{تفسیرپذیری و ممیزی عملیاتی:} هر تصمیم پرچم‌شده با فهرست دقیق سیگنال‌های فعال (\code{triggered\_reasons}) و زیرمتغیرهای عددی (\code{sub\_scores}) تولید می‌شود تا کارشناس بررسی تقلب علت ارجاع را بلافاصله مشاهده کند.
+  \item \textbf{تطابق کامل آفلاین و آنلاین (\en{Parity}):} جداسازی ویژگی‌های علّی از ستون‌های \code{offline\_*} و استفاده از تابع امتیازدهی یکسان باعث انتقال مستقیم منطق به موتور استریم بدون نیاز به بازآموزش یا ناهم‌خوانی آموزشی-سرویس‌دهی می‌شود.
+  \item \textbf{پشتیبانی دوپروفایله برای تغییر توزیع:} پروفایل پیش‌فرض \code{baseline} تنها \en{7} سیگنال (\code{S1} تا \code{S7}) را ارزیابی می‌کند، در حالی که پروفایل اختیاری \code{adaptive} دو سیگنال آنلاین \code{S8} و \code{S9} را برای مقابله با تغییر توزیع جریان زنده می‌افزاید.
+\end{itemize}
+
+\section{امتیازدهی ریسک و سیاست تصمیم (\texorpdfstring{\en{Risk Scoring \& Decision Policy}}{Risk Scoring and Decision Policy})}
+\label{sec:scoring-policy}
+
+در تابع \code{score\_transaction\_features}، ابتدا زیرمتغیر هر سیگنال فعال با وزن آن از \code{config.yaml} جمع شده و سپس در بازه $[0, 100]$ برش (\en{clip}) می‌خورد:
+\begin{equation}
+R_{\mathrm{raw}}(x) = \sum_{k \in \mathcal{S}_p} w_k \cdot \mathbb{I}\!\left[s_k(x) = 1\right],
+\qquad
+R(x) = \min\!\left(\max\!\left(R_{\mathrm{raw}}(x),\, 0\right),\, 100\right)
+\label{eq:risk-score}
+\end{equation}
+که در آن $\mathcal{S}_{\mathrm{baseline}} = \{S_1,\dots,S_7\}$ و $\mathcal{S}_{\mathrm{adaptive}} = \{S_1,\dots,S_9\}$ است. وزن‌های واقعی و شروط دقیق فعال‌سازی هر سیگنال در جدول~\ref{tab:signal-weights} آمده است.
+
+\begin{table}[H]
+\centering
+\caption{وزن‌ها و شروط دقیق فعال‌سازی سیگنال‌ها بر اساس \code{config.yaml} و \code{scoring.py}}
+\label{tab:signal-weights}
+\begingroup
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{l c c P}
+\toprule
+\multicolumn{1}{c}{\textbf{شناسه سیگنال}} & \textbf{وزن ($w_k$)} & \textbf{پروفایل} & \textbf{شرط دقیق فعال‌سازی} \\
+\midrule
+\code{S1\_MAX\_CAP\_SPIKE} & \en{70.0} & پایه & $|a - 999.99| \le 0.0001$ \\
+\code{S2\_EXACT\_REPEAT\_USER\_AMOUNT} & \en{65.0} & پایه & \code{user\_prior\_same\_amount\_count\_7d} $\ge 1$ \\
+\code{S3\_MICRO\_SPIKE\_AMOUNT} & \en{60.0} & پایه & $|a - 0.99| \le 0.0001$ \\
+\code{S4\_CARD\_TEST\_FOLLOWUP\_24H} & \en{35.0} & پایه & \code{user\_prior\_micro\_count\_24h} $\ge 1$ و $a \ge 500.0$ \\
+\code{S5\_EXTREME\_HIGH\_TAIL} & \en{25.0} & پایه & $a \ge 500.0$ \\
+\code{S6\_BURST\_VELOCITY\_SWITCH} & \en{20.0} & پایه & $0 \le \mathrm{gap} \le 605.0$ و تغییر کشور (کاربر یا دستگاه)$^*$ \\
+\code{S7\_HIGH\_RISK\_CATEGORY\_MODIFIER} & \en{5.0} & پایه & دسته پرریسک \textbf{و} فعال بودن حداقل یکی از \code{S1}، \code{S4} یا \code{S5} \\
+\rowcolor{rowtint}\code{S8\_ONLINE\_AMOUNT\_ZSCORE} & \en{60.0} & انطباقی & \code{online\_amount\_zscore} متناهی و $\ge 3.0$ \\
+\rowcolor{rowtint}\code{S9\_SHARED\_DEVICE\_OR\_IP} & \en{65.0} & انطباقی & کاربران یکتای \en{24h} دستگاه یا \en{IP} $\ge 2$ \\
+\bottomrule
+\multicolumn{4}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*$حد \en{605.0} ثانیه برابر \code{burst\_velocity\_seconds} (\en{600}) به علاوه \code{burst\_velocity\_tolerance\_seconds} (\en{5.0}) است. سیگنال \code{S7} به‌تنهایی فعال نمی‌شود.}
+\end{tabularx}
+\endgroup
+\end{table}
+
+\begin{itemize}
+  \item \textbf{قانون نگاشت به سطح ریسک و تصمیم بولی:} با آستانه تصمیم $T_{\mathrm{high}} = 60.0$ و آستانه میانی $T_{\mathrm{med}} = 30.0$: اگر $R(x) \ge 60.0$ باشد سطح \code{HIGH} و \code{fraud\_suspected=True}؛ اگر $30.0 \le R(x) < 60.0$ باشد سطح \code{MEDIUM} و \code{False}؛ و اگر $R(x) < 30.0$ باشد سطح \code{LOW} و \code{False} صادر می‌شود.
+  \item \textbf{تولید دلیل (\code{triggered\_reasons}):} نام تمام سیگنال‌های فعال به‌ترتیب ثابت در یک تاپل ذخیره شده و از طریق ویژگی \code{reasons\_str} با جداکننده \code{|} به هم می‌پیوندند (در صورت نبود سیگنال فعال، رشته خالی ثبت می‌شود).
+\end{itemize}
+
+\section{انتخاب آستانه‌ها و تحلیل حساسیت}
+\label{sec:thresholds-sensitivity}
+
+\begin{itemize}
+  \item \textbf{توزیع امتیاز روی \en{5000} تراکنش آفلاین (شکل~\ref{fig:off-score-dist}):} دقیقاً \en{4925/5000} تراکنش (\en{98.50\%}) امتیاز صفر دارند و تنها \en{75/5000} (\en{1.50\%}) امتیاز غیرصفر می‌گیرند. مقادیر دقیق $R(x)$ غیرصفر شامل \en{20} (\en{5} مورد)، \en{25} (\en{7} مورد)، \en{30} (\en{17} مورد)، \en{60} (\en{16} مورد) و \en{100} (\en{30} مورد؛ شامل امتیازهای خام \en{100} با \en{13}، \en{125} با \en{15} و \en{135} با \en{2} مورد) است.
+  \item \textbf{منطق عددی انتخاب $T_{\mathrm{high}}=60.0$ (جدول~\ref{tab:sensitivity} و شکل~\ref{fig:off-sensitivity}):} در کل فلات $[35, 60]$، تعداد ارجاع‌ها کاملاً ثابت و برابر \en{46/5000} (\en{0.92\%}؛ معادل حدود \en{6.6} تراکنش در روز طی \en{6.94} روز) با مجموع مبلغ \en{15030.54} از \en{496354.18} (\en{3.03\%}) است.
+  \item \textbf{مبادله ظرفیت بررسی در آستانه‌های مجاور:} کاهش آستانه به \en{30.0} دقیقاً \en{17} تراکنش دم بالای غیراسپایک (\code{S5+S7}) را اضافه کرده و صف را به \en{63/5000} (\en{1.26\%}) می‌رساند که به‌جای پرچم فوری، در سطح \code{MEDIUM} نگه داشته می‌شوند (\en{17/5000}؛ \en{0.34\%} و \code{LOW} برابر \en{4937/5000}؛ \en{98.74\%}). افزایش آستانه به \en{65.0} دقیقاً \en{16} تراکنش اولِ \en{0.99} (\code{S3} تنها، جمع مبلغ \en{15.84}) را حذف کرده و صف را به \en{30/5000} (\en{0.60\%}) کاهش می‌دهد.
+  \item \textbf{تفسیر نرخ پرچم‌شده:} به‌دلیل نبود برچسب واقعی تقلب، نرخ \en{0.92\%} (\en{46/5000}) صرفاً \textbf{نرخ بار کاری صف بررسی (\en{Review Rate})} را نشان می‌دهد و معیار دقت تشخیص یا شیوع واقعی تقلب نیست.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.56\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/offline/01_risk_score_distribution.png}
+  \caption{توزیع امتیاز ریسک (کل \en{5000} و \en{75} غیرصفر)}
+  \label{fig:off-score-dist}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.42\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/offline/02_sensitivity_analysis.png}
+  \caption{منحنی تحلیل حساسیت آستانه (بدون آستانه \en{0})}
+  \label{fig:off-sensitivity}
+\end{subfigure}
+\caption{توزیع امتیازهای ریسک آفلاین و نرخ ارجاع به بررسی در آستانه‌های مختلف.}
+\label{fig:off-scoring-plots}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{تحلیل حساسیت آستانه تصمیم (\code{sensitivity\_analysis.csv}؛ \en{N=5000}، مجموع مبلغ \en{496354.18})}
+\label{tab:sensitivity}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{c c c c c >{\centering\arraybackslash}X}
+\toprule
+\textbf{آستانه ($T$)} & \textbf{کسر پرچم‌شده} & \textbf{نرخ بررسی \en{(\%)}} & \textbf{تغییر ($\Delta$)} & \textbf{جمع مبلغ پرچم‌شده} & \textbf{سهم مبلغ \en{(\%)}} \\
+\midrule
+\en{0} & \en{5000/5000} & \en{100.00} & \en{0} & \en{496354.18} & \en{100.00} \\
+\en{10} تا \en{20} & \en{75/5000} & \en{1.50} & \en{-4925} & \en{29898.43} & \en{6.02} \\
+\en{25} & \en{70/5000} & \en{1.40} & \en{-5} & \en{29396.03} & \en{5.92} \\
+\en{30} & \en{63/5000} & \en{1.26} & \en{-7} & \en{25432.02} & \en{5.12} \\
+\en{35} تا \en{55} & \en{46/5000} & \en{0.92} & \en{-17} & \en{15030.54} & \en{3.03} \\
+\rowcolor{rowtint}\textbf{\en{60}} & \textbf{\en{46/5000}} & \textbf{\en{0.92}} & \textbf{\en{0}} & \textbf{\en{15030.54}} & \textbf{\en{3.03}} \\
+\en{65} تا \en{100} & \en{30/5000} & \en{0.60} & \en{-16} & \en{15014.70} & \en{3.02} \\
+\bottomrule
+\multicolumn{6}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny یادداشت: تمامی \en{16} آستانه ارزیابی‌شده در فایل (\en{0}، \en{10}، \en{20}، \en{25}، \en{30}، \en{35}، \en{40}، \en{50}، \en{55}، \en{60}، \en{65}، \en{70}، \en{80}، \en{90}، \en{95}، \en{100}) در فلات‌های هم‌مقدار ادغام شده‌اند؛ ردیف سایه‌دار آستانه نهایی است.}
+\end{tabularx}
+\endgroup
+\end{table}

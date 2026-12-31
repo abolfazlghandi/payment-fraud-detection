@@ -1,0 +1,88 @@
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+\centering
+
+\vspace*{1.6cm}
+{\color{primary}\rule{\textwidth}{1.6pt}}\par
+\vspace{0.2cm}
+{\color{accent}\rule{\textwidth}{0.5pt}}\par
+
+\vspace{2.2cm}
+{\small\bfseries\color{muted}\en{Snapp Cab \textbar{} Fraud \& Risk Team}}\par
+
+\vspace{1.2cm}
+{\LARGE\bfseries\color{primary}تحلیل رفتاری تراکنش‌های پرداخت و طراحی سامانه تشخیص تقلب\\[0.35em](آفلاین و آنلاین)\par}
+
+\vspace{0.9cm}
+{\normalsize\color{muted}رویکرد بدون ناظر، امتیازدهی ریسک تفسیرپذیر و پردازش جریانی با حافظه محدود}\par
+
+\vfill
+
+\begingroup
+\renewcommand{\arraystretch}{1.45}
+\small
+\begin{tabular}{r r}
+\toprule
+\textbf{\textcolor{primary}{نویسنده:}} & ابوالفضل قندی \\
+\textbf{\textcolor{primary}{تاریخ نگارش:}} & 10/10/1405 \\
+\textbf{\textcolor{primary}{ماهیت مسئله:}} & بدون برچسب (\en{Unsupervised}) - ۵۰۰۰ تراکنش آفلاین + جریان زنده استریم \\
+\textbf{\textcolor{primary}{خروجی کلیدی:}} & گزارش تحلیلی، فایل تصمیم \code{decisions.csv} و موتور استریم \code{fraud-detector} \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\vspace{1.4cm}
+{\color{accent}\rule{\textwidth}{0.5pt}}\par
+\vspace{0.2cm}
+{\color{primary}\rule{\textwidth}{1.6pt}}\par
+\vspace{0.6cm}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+{\small\linespread{1.05}\selectfont\tableofcontents}
+
+\newpage
+%\setcounter{section}{1}
+
+\section{تعریف مسئله و اهداف پروژه}
+\label{sec:problem-definition}
+
+این پروژه دو فاز پیوسته را اجرا می‌کند: واکاوی آفلاین ۵۰۰۰ تراکنش پرداخت در فایل \code{Snapp\_Fraud\_Risk\_team\_Task.csv} برای کشف الگوهای مشکوک و پیاده‌سازی همان منطق امتیازدهی در یک موتور آنلاین تک‌گذره و علّی بر بستر جریان ورودی/خروجی استاندارد (\code{stdin}/\code{stdout}). هیچ‌یک از دو ورودی آفلاین و استریم دارای برچسب تقلب (\en{Ground Truth}) یا فهرست ازپیش‌تعریف‌شده الگوهای مخرب نیستند. بنابراین، پرچم‌گذاری یک تراکنش صرفاً نشان‌دهنده اولویت آن برای بررسی کارشناسی است و نرخ موارد پرچم‌شده (\en{Review Rate}) حجم کار صف بررسی را می‌سنجد، نه دقت تشخیص یا نرخ واقعی تقلب. در فاز آنلاین، سامانه باید تنها با اتکا به اطلاعات موجود تا لحظه ورود هر تراکنش (بدون نشت زمانی) و هم‌گام با نرخ مولد (از جمله آزمون مرجع ۱۰۰۰۰۰ تراکنش با نرخ ۴۰۰ تراکنش بر ثانیه) دقیقاً یک تصمیم صادر کند.
+
+\begin{itemize}
+  \item \textbf{تعیین خط پایه و کیفیت داده:} مرتب‌سازی بر اساس \code{timestamp} (\en{UTC})، پایش کیفیت و تعریف گروه‌های مقایسه‌ای روی ۵۰۰۰ تراکنش آفلاین.
+  \item \textbf{آزمون آماری فرضیه‌ها:} سنجش فراوانی الگوهای مشکوک نسبت به خط پایه (همراه با صورت و مخرج کسر) و بررسی تبیین‌های قانونی.
+  \item \textbf{تعریف قاعده تصمیم و مطالعه موردی:} تجمیع سیگنال‌ها، انتخاب آستانه‌ها، محاسبه هم‌پوشانی پرچم‌ها و تحلیل نمونه‌های واقعی با شناسه.
+  \item \textbf{اجرا و محک‌زنی استریم:} تبدیل منطق آفلاین به پایپ‌لاین کم‌تأخیر با حافظه کران‌دار، گزارش توان عملیاتی/حافظه و اعتبارسنجی خروجی \code{CSV}.
+\end{itemize}
+
+\section{معرفی داده‌ها و شما (\texorpdfstring{\en{Schema}}{Schema})}
+\label{sec:data-schema}
+
+\begin{table}[H]
+\centering
+\caption{شمای ۱۰ ستون داده‌های ورودی تراکنش‌ها در فایل آفلاین و جریان مولد استریم}
+\label{tab:data-schema}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l c P}
+\toprule
+\textbf{ردیف} & \multicolumn{1}{c}{\textbf{نام ستون}} & \textbf{نوع داده} & \textbf{توضیح} \\
+\midrule
+۱ & \code{transaction\_id} & رشته & شناسه یکتای تراکنش \\
+۲ & \code{user\_id} & رشته & شناسه کاربر \\
+۳ & \code{amount} & اعشاری & مبلغ تراکنش \\
+۴ & \code{currency} & رشته & کد ارز مربوط به مبلغ \\
+۵ & \code{timestamp} & زمان‌ & تاریخ و زمان تراکنش به وقت \en{UTC} \\
+۶ & \code{merchant\_category} & رشته & دسته‌بندی فروشگاه/پذیرنده \\
+۷ & \code{country} & رشته & کد کشور \\
+۸ & \code{ip\_address} & رشته & نشانی \en{IP} \\
+۹ & \code{device\_id} & رشته & شناسه دستگاه \\
+۱۰ & \code{local\_hour} & صحیح & ساعت محلی تراکنش \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+مولد استریم (\code{fraud\_generator.exe} در ویندوز و \code{fraud\_generator.out} در لینوکس \en{x86-64}) جریان زنده را با همان ۱۰ ستون جدول~\ref{tab:data-schema} و یک سطر هدر روی خروجی استاندارد تولید می‌کند و خروجی الزامی سامانه در هر دو فاز، فرمت دو ستونه \code{transaction\_id,fraud\_suspected} با مقادیر دقیق \code{True} یا \code{False} (دقیقاً ۵۰۰۰ سطر برای فایل آفلاین) است. با وجود یکسان بودن شما، برخلاف فایل آفلاین که سطرهای آن ترتیب زمانی ندارند، خروجی مولد به‌صورت مرتب زمانی تولید می‌شود و دارای تغییر توزیع (\en{Distribution Shift}) در مقادیر مبلغ، دسته‌های پذیرنده و ساختار ارتباط میان کاربر، دستگاه و \en{IP} است که جزئیات کمی آن در بخش‌های بعد گزارش می‌شود.

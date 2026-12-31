@@ -1,0 +1,153 @@
+\section{تعداد تراکنش‌های پرچم‌شده (\texorpdfstring{\en{Flagged}}{Flagged})}
+\label{sec:flagged-counts}
+
+در اجرای سیاست پایه ($T_{\mathrm{high}}=60.0$، $T_{\mathrm{med}}=30.0$) روی کل \en{5000} تراکنش آفلاین، دقیقاً \en{46/5000} تراکنش (\en{0.92\%}) پرچم‌گذاری (\code{HIGH}) و \en{4954/5000} (\en{99.08\%}) بدون پرچم (\en{17/5000} معادل \en{0.34\%} در سطح \code{MEDIUM} و \en{4937/5000} معادل \en{98.74\%} در سطح \code{LOW}) باقی ماندند. مجموع مبلغ تراکنش‌های پرچم‌شده برابر \en{15030.54} از \en{496354.18} (\en{3.03\%}) است؛ در غیاب برچسب واقعی، عدد \en{0.92\%} صرفاً نرخ ارجاع به صف بررسی (\en{Review Rate}) است و نه دقت تشخیص.
+
+جدول~\ref{tab:pattern-counts} و شکل~\ref{fig:off-pattern-counts} تعداد کل فعال‌سازی و سهم پرچم‌گذاری را به تفکیک هر یک از \en{7} الگو نشان می‌دهند. به‌دلیل هم‌پوشانی، مجموع فعال‌سازی‌ها (\en{139}) و مجموع پرچم‌های به تفکیک الگو (\en{93}) بیشتر از تعداد یکتای تراکنش‌های غیرصفر (\en{75/5000}) و پرچم‌شده (\en{46/5000}) است.
+
+\begin{table}[H]
+\centering
+\caption{تعداد فعال‌سازی و سهم پرچم‌گذاری به تفکیک هر الگو (\code{scoring\_summary.json}؛ \en{N=5000}، \en{Flagged=46})}
+\label{tab:pattern-counts}
+\begingroup
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{l c c c c >{\centering\arraybackslash}X}
+\toprule
+\multicolumn{1}{c}{\textbf{الگو / سیگنال}} & \textbf{کل فعال (\en{n/5000})} & \textbf{نرخ فعال \en{(\%)}} & \textbf{پرچم‌شده (\en{n/46})} & \textbf{سهم از پرچم \en{(\%)}} & \textbf{نرخ تبدیل به پرچم \en{(\%)}} \\
+\midrule
+\code{S1\_MAX\_CAP\_SPIKE} & \en{15/5000} & \en{0.30} & \en{15/46} & \en{32.61} & \en{100.0} \\
+\code{S2\_EXACT\_REPEAT\_USER\_AMOUNT} & \en{15/5000} & \en{0.30} & \en{15/46} & \en{32.61} & \en{100.0} \\
+\code{S3\_MICRO\_SPIKE\_AMOUNT} & \en{31/5000} & \en{0.62} & \en{31/46} & \en{67.39} & \en{100.0} \\
+\code{S4\_CARD\_TEST\_FOLLOWUP\_24H} & \en{2/5000} & \en{0.04} & \en{2/46} & \en{4.35} & \en{100.0} \\
+\code{S5\_EXTREME\_HIGH\_TAIL} & \en{39/5000} & \en{0.78} & \en{15/46} & \en{32.61} & \en{38.5} \\
+\code{S6\_BURST\_VELOCITY\_SWITCH} & \en{5/5000} & \en{0.10} & \en{0/46} & \en{0.00} & \en{0.0} \\
+\code{S7\_HIGH\_RISK\_CATEGORY\_MODIFIER} & \en{32/5000} & \en{0.64} & \en{15/46} & \en{32.61} & \en{46.9} \\
+\midrule
+\rowcolor{rowtint}\multicolumn{1}{r}{\textbf{مجموع غیرانحصاری (با هم‌پوشانی)}} & \textbf{\en{139}} & — & \textbf{\en{93}} & — & — \\
+\multicolumn{1}{r}{\textbf{کل یکتا (\code{fraud\_suspected=True})$^*$}} & \textbf{\en{75/5000}} & \textbf{\en{1.50}} & \textbf{\en{46/5000}} & \textbf{\en{0.92}} & \textbf{\en{61.3}} \\
+\bottomrule
+\multicolumn{6}{>{\raggedleft\arraybackslash}p{0.98\textwidth}}{\tiny $^*$ردیف آخر تعداد تراکنش‌های یکتا با حداقل یک سیگنال فعال (\en{75/5000}) و تراکنش‌های یکتای پرچم‌شده (\en{46/5000}؛ نرخ تبدیل \en{46/75=61.3\%}) را گزارش می‌کند.}
+\end{tabularx}
+\endgroup
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.60\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/offline/03_pattern_flag_counts.png}
+  \caption{تعداد فعال‌سازی و سهم پرچم‌گذاری هر الگو (با هم‌پوشانی)}
+  \label{fig:off-pattern-counts}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.38\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/offline/04_pattern_overlap_heatmap.png}
+  \caption{ماتریس هم‌رخدادی زوجی سیگنال‌ها}
+  \label{fig:off-overlap-heatmap}
+\end{subfigure}
+\caption{توزیع فراوانی سیگنال‌های پایه و الگوی هم‌رخدادی آن‌ها روی \en{5000} تراکنش آفلاین.}
+\label{fig:off-patterns-combined}
+\end{figure}
+
+\section{هم‌پوشانی الگوهای مشکوک}
+\label{sec:pattern-overlap}
+
+از \en{46} تراکنش پرچم‌شده، \en{30/46} (\en{65.22\%}) با \en{2} یا بیشتر فلگ هم‌زمان و \en{16/46} (\en{34.78\%}) با دقیقاً \en{1} فلگ فعال شده‌اند (جدول~\ref{tab:flag-count-dist}). میان کل \en{75} تراکنش غیرصفر نیز \en{47/75} (\en{62.67\%}) بیش از یک سیگنال فعال دارند.
+
+\begin{table}[H]
+\centering
+\caption{توزیع تعداد فلگ‌های هم‌زمان در کل دیتاست (\en{N=5000}) و میان تراکنش‌های پرچم‌شده (\en{N=46})}
+\label{tab:flag-count-dist}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{c c c c >{\centering\arraybackslash}X}
+\toprule
+\textbf{تعداد فلگ هم‌زمان} & \textbf{کل تراکنش (\en{n/5000})} & \textbf{سهم از کل \en{(\%)}} & \textbf{پرچم‌شده (\en{n/46})} & \textbf{سهم از پرچم‌شده \en{(\%)}} \\
+\midrule
+\en{0} & \en{4925/5000} & \en{98.50} & — & — \\
+\en{1} & \en{28/5000} & \en{0.56} & \en{16/46} & \en{34.78} \\
+\en{2} & \en{32/5000} & \en{0.64} & \en{15/46} & \en{32.61} \\
+\en{3+} & \en{15/5000} & \en{0.30} & \en{15/46} & \en{32.61} \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+\begin{itemize}
+  \item \textbf{سه خوشه کاملاً مجزا (شکل~\ref{fig:off-overlap-heatmap}):} ماتریس هم‌رخدادی زوجی به سه بلوک بدون تلاقی تقسیم می‌شود: (۱) خوشه دم بالا شامل \code{S1}، \code{S4}، \code{S5} و \code{S7}؛ (۲) خوشه اسپایک خرد شامل \code{S2} و \code{S3} (هم‌پوشانی کامل \en{15/15} بین \code{S2} و \code{S3})؛ (۳) سیگنال منزوی \code{S6} (\en{5/5} بدون هم‌رخدادی با هیچ سیگنال دیگری).
+  \item \textbf{ترکیب‌های دقیق پرچم‌شده (\en{46} مورد):} \code{S3} تنها (\en{16/46}؛ \en{34.78\%})، \code{S2|S3} (\en{15/46}؛ \en{32.61\%})، \code{S1|S5|S7} (\en{13/46}؛ \en{28.26\%}) و \code{S1|S4|S5|S7} (\en{2/46}؛ \en{4.35\%}). هر \en{15/15} مورد \code{S1} با \code{S5} و \code{S7} و هر \en{2/2} مورد \code{S4} با هر سه سیگنال \code{S1}، \code{S5} و \code{S7} هم‌رخدادند.
+  \item \textbf{ترکیب‌های غیرصفر بدون پرچم (\en{29} مورد):} \code{S5|S7} (\en{17/5000}؛ \en{0.34\%}، سطح \code{MEDIUM})، \code{S5} تنها (\en{7/5000}؛ \en{0.14\%}، سطح \code{LOW}) و \code{S6} تنها (\en{5/5000}؛ \en{0.10\%}، سطح \code{LOW}).
+  \item \textbf{هم‌پوشانی در سطح کاربر (\code{spike\_overlap\_audit}):} هر \en{15/15} کاربر دارای اسپایک \en{999.99} دقیقاً \en{2} تراکنش \en{0.99} نیز دارند (\en{45} ردیف) و تنها \en{1} کاربر تک‌تراکنشی \en{0.99} (\code{TX10905}) بدون \en{999.99} است. با این حال، در \en{4/15} کاربر تراکنش \en{999.99} پیش از هر \en{0.99}، در \en{4/15} میان دو \en{0.99} و در \en{7/15} پس از هر دو \en{0.99} رخ داده است (میانه فاصله از آخرین \en{0.99} قبلی: \en{45.02} ساعت).
+\end{itemize}
+
+\section{بررسی نمونه‌های واقعی تراکنش}
+\label{sec:case-studies}
+
+از میان \en{8} جفت استخراج‌شده در \code{case\_studies.json}، \en{3} جفت هم‌دسته و هم‌کشور از سه الگوی متمایز (سقف مبلغ، تکرار اسپایک خرد و مرز آستانه تک‌فلگی) در جدول~\ref{tab:case-studies} مقایسه شده‌اند.
+
+\begin{table}[H]
+\centering
+\caption{مقایسه \en{3} جفت نمونه واقعی پرچم‌شده در برابر غیرپرچم‌شده مشابه (\code{case\_studies.json})}
+\label{tab:case-studies}
+\begingroup
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{c c l l c c c c c c l}
+\toprule
+\textbf{جفت} & \textbf{وضعیت} & \multicolumn{1}{c}{\textbf{شناسه}} & \multicolumn{1}{c}{\textbf{کاربر}} & \textbf{مبلغ} & \textbf{دسته / کشور} & \textbf{تکرار \en{7d}} & \textbf{خرد \en{24h}} & \textbf{کل کاربر} & \textbf{امتیاز (خام)} & \multicolumn{1}{c}{\textbf{سیگنال‌های فعال}} \\
+\midrule
+\rowcolor{rowtint}\en{1} & \textbf{\textcolor{danger}{\en{Flagged}}} & \code{TX11369} & \code{USER8266} & \en{999.99} & \code{elec} / \en{US} & \en{0} & \en{1} & \en{3} & \en{100 (135)} & \code{S1|S4|S5|S7} \\
+\en{1} & \en{Unflagged} & \code{TX14776} & \code{USER1924} & \en{645.11} & \code{elec} / \en{US} & \en{0} & \en{0} & \en{2} & \en{30 (30)} & \code{S5|S7} \\
+\midrule
+\rowcolor{rowtint}\en{3} & \textbf{\textcolor{danger}{\en{Flagged}}} & \code{TX11096} & \code{USER5225} & \en{0.99} & \code{elec} / \en{US} & \en{1} & \en{0} & \en{3} & \en{100 (125)} & \code{S2|S3} \\
+\en{3} & \en{Unflagged} & \code{TX11288} & \code{USER5133} & \en{0.87} & \code{elec} / \en{US} & \en{0} & \en{0} & \en{1} & \en{0 (0)} & — \\
+\midrule
+\rowcolor{rowtint}\en{5} & \textbf{\textcolor{danger}{\en{Flagged}}} & \code{TX12219} & \code{USER8927} & \en{0.99} & \code{elec} / \en{UK} & \en{0} & \en{0} & \en{3} & \en{60 (60)} & \code{S3} \\
+\en{5} & \en{Unflagged} & \code{TX11914} & \code{USER1419} & \en{1.01} & \code{elec} / \en{UK} & \en{0} & \en{0} & \en{2} & \en{0 (0)} & — \\
+\bottomrule
+\multicolumn{11}{>{\raggedleft\arraybackslash}p{0.96\textwidth}}{\tiny یادداشت: \code{elec}=\code{electronics}؛ «تکرار \en{7d}» برابر \code{user\_prior\_same\_amount\_count\_7d}، «خرد \en{24h}» برابر \code{user\_prior\_micro\_count\_24h} و «کل کاربر» برابر \code{offline\_user\_total\_tx} است.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\begin{itemize}
+  \item \textbf{جفت ۱ (\code{TX11369} در برابر \code{TX14776}):} (الف) هر دو تراکنش سیگنال‌های \code{S5} و \code{S7} (\en{30} امتیاز) را دارند، اما در \code{TX11369} اصابت دقیق به سقف \en{999.99} (\code{S1} با \en{+70}) و وجود \en{1} تراکنش خرد قبلی ظرف \en{24} ساعت (\code{S4} با \en{+35}؛ فاصله \en{6.93} ساعت از آخرین \en{0.99}) امتیاز خام را به \en{135} (برش‌خورده به \en{100}) رساند و تصمیم را تغییر داد. (ب) اگر \en{999.99} صرفاً قیمت واقعی یک کالای الکترونیکی پس از خرید قانونی یک آیتم ارزان باشد پرچم \code{TX11369} مثبت کاذب است، و اگر مهاجم عمداً زیر سقف بماند \code{TX14776} (\en{645.11}، سطح \code{MEDIUM}) ممکن است منفی کاذب باشد.
+  \item \textbf{جفت ۳ (\code{TX11096} در برابر \code{TX11288}):} (الف) با وجود اختلاف تنها \en{0.12} در مبلغ و اشتراک کامل دسته و کشور، در \code{TX11096} دقیق بودن مبلغ \en{0.99} (\code{S3} با \en{+60}) همراه با \en{1} تکرار دقیق قبلی طی \en{7} روز گذشته (\code{S2} با \en{+65}) امتیاز خام \en{125} (\en{100} نهایی) تولید کرد، در حالی که \code{TX11288} (\en{0.87}) امتیاز \en{0} گرفت. (ب) این تصمیم در صورت وجود اشتراک یا تمدید قانونی هفتگی با مبلغ \en{0.99} دچار مثبت کاذب می‌شود و در سناریویی که مهاجم مبالغ تست کارت را متغیر (مانند \en{0.87}) انتخاب کند، \code{TX11288} را از دست می‌دهد.
+  \item \textbf{جفت ۵ (\code{TX12219} در برابر \code{TX11914}):} (الف) با اختلاف ناچیز \en{0.02} در مبلغ، صرفاً قرار گرفتن \code{TX12219} در نقطه دقیق \en{0.99} (\code{S3} با \en{+60}) آن را دقیقاً روی مرز تصمیم $T_{\mathrm{high}}=60.0$ قرار داد، در حالی که \code{TX11914} (\en{1.01}) هیچ سیگنالی دریافت نکرد. (ب) اتکا به یک شرط نقطه‌ای سخت در مرز آستانه باعث شکنندگی می‌شود؛ چنانچه \code{TX12219} (یا نمونه تک‌تراکنشی \code{TX10905}) قیمت‌گذاری روانی متداول باشد مثبت کاذب تولید می‌کند و اگر تست کارت با \en{1.01} انجام شود به منفی کاذب می‌انجامد.
+\end{itemize}
+
+\section{محدودیت‌ها و توضیحات مشروع}
+\label{sec:limitations}
+
+محدودیت بنیادین این ارزیابی، نبود برچسب واقعی تقلب و چیدمان غیرعلّی زمان در \en{4/15} کاربر دارای هم‌پوشانی اسپایک است؛ همچنین پنج فیلد (\code{local\_hour}، \code{currency}، \code{ip\_address}، \code{timestamp\_microsecond} و \code{transaction\_id\_order}) مطابق سیاست امتیازدهی کنار گذاشته شدند. جدول~\ref{tab:limitations} تبیین مشروع، توازن شواهد در داده فعلی و داده تکمیلی مورد نیاز برای هر سیگنال را جمع‌بندی می‌کند.
+
+\begin{table}[H]
+\centering
+\caption{توضیحات مشروع، شواهد موافق/مخالف در داده فعلی و داده تکمیلی مورد نیاز برای هر سیگنال}
+\label{tab:limitations}
+\begingroup
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\scriptsize
+\begin{tabularx}{\textwidth}{l P P P}
+\toprule
+\multicolumn{1}{c}{\textbf{الگو / سیگنال}} & \textbf{توضیح مشروع (\en{Legitimate})} & \textbf{شواهد تقویت/تضعیف‌کننده در داده فعلی} & \textbf{داده تکمیلی مورد نیاز} \\
+\midrule
+\code{S1} (\en{999.99}) & قیمت‌گذاری روانی یا سقف مجاز تک‌تراکنش & \textbf{تقویت:} \en{15/15} هم‌پوشان با زوج \en{0.99} و هر \en{15/15} در ترکیب با \code{S5|S7}. \textbf{تضعیف:} نبود برچسب و وقوع \en{4/15} پیش از \en{0.99}. & شناسه محصول، سقف درگاه، سابقه \en{chargeback} \\
+\code{S2} (تکرار \en{7d}) & خرید مجدد، اشتراک یا تلاش ناموفق/تکراری & \textbf{تقویت:} هر \en{15/15} مورد با \code{S3} هم‌رخداد بوده و همگی متعلق به کاربران دارای \en{999.99} هستند. \textbf{تضعیف:} در ترافیک بالا احتمال برخورد تصادفی وجود دارد. & وضعیت پاسخ بانک (موفق/ناموفق)، شناسه سفارش \\
+\code{S3} (\en{0.99}) & پرداخت خرد درون‌برنامه‌ای یا احراز کارت قانونی & \textbf{تقویت:} \en{30/31} در زوج‌های تکراری \en{15} کاربر هم‌پوشان با \en{999.99} است. \textbf{تضعیف:} \en{1/31} (\code{TX10905}) بدون \en{999.99} بوده و شرط نقطه‌ای شکننده است. & کد نوع تراکنش (\en{MCC}/احراز)، شناسه پذیرنده \\
+\code{S4} (پیگیری \en{24h}) & خرید آزمایشی اعتمادسازی پیش از خرید اصلی & \textbf{تقویت:} هر \en{2/2} مورد در ترکیب با \code{S1|S5|S7} (\en{100\%} تبدیل به پرچم) رخ داده‌اند. \textbf{تضعیف:} اندازه نمونه بسیار کوچک (\en{2/5000}) است. & زمان‌بندی دقیق نشست (\en{session})، لاگ \en{3DS} \\
+\code{S5} ($\ge 500$) & خرید عادی کالاهای گران‌قیمت در دم توزیع & \textbf{تقویت:} \en{15/39} دقیقاً \code{S1} بوده و پرچم شدند. \textbf{تضعیف:} \en{24/39} باقی‌مانده (\en{17} \code{MEDIUM}، \en{7} \code{LOW}) به آستانه نرسیدند. & تاریخچه میانگین سبد کاربر، نوع کارت \\
+\code{S6} (سرعت/کشور) & استفاده از \en{VPN}، سفر یا دو کاربر مجاز & \textbf{تقویت:} ثبت \en{5/5000} جهش سریع هم‌زمان با تغییر کشور. \textbf{تضعیف:} \en{0/5} پرچم و \en{0/5} هم‌رخدادی با سایر سیگنال‌ها. & مختصات \en{GPS}، \en{ASN}/تشخیص پروکسی و \en{VPN} \\
+\code{S7} (دسته پرریسک) & خرید طبیعی دیجیتال، الکترونیک یا جواهر & \textbf{تقویت:} هر \en{15/15} اسپایک \code{S1} با \code{S7} هم‌رخداد است. \textbf{تضعیف:} \en{17/32} مورد بدون \code{S1} پرچم نشدند؛ لذا فقط تعدیل‌گر \en{+5} است. & سابقه نرخ تقلب و استرداد به تفکیک پذیرنده \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}

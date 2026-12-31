@@ -1,0 +1,142 @@
+\subsection{تحلیل عمیق ناهنجاری‌های مبلغ و رفتار (\texorpdfstring{\en{Deep Dive}}{Deep Dive})}
+\label{sec:deep-dive}
+
+واکاوی \code{deep\_dive\_summary.json} روی \en{4435} مبلغ یکتا (از \en{5000} تراکنش) نشان می‌دهد کل ناهنجاری‌های نقطه‌ای تنها در دو مبلغ \en{0.99} (\en{31/5000}؛ \en{0.62\%}) و \en{999.99} (\en{15/5000}؛ \en{0.30\%}) متمرکز است (\en{46/5000}؛ \en{0.92\%}). با حذف این \en{46} ردیف، برازش \en{4954/5000} تراکنش باقی‌مانده به توزیع نمایی مقاوم $\mathrm{Exp}(96.10)$ از $\mathrm{KS}=0.0123$ ($p=0.4308$) به $\mathrm{KS}=0.0099$ ($p=0.7185$) بهبود می‌یابد و صدک \en{99.9} از \en{999.99} به \en{659.01} (انتظار \en{663.82}) منطبق می‌شود.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/hypotheses/deep_dive/01_amount_spikes_and_tail.png}
+  \caption{مبالغ پرتکرار و دم بالای مبلغ ($\ge 400$، \en{n=85})}
+  \label{fig:dd-spikes-tail}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../artifacts/hypotheses/deep_dive/02_micro_amount_and_cents_decomposition.png} % verify filename
+  \caption{مبالغ خرد ($\le 2$، \en{n=124}) و تجزیه پایان سنت‌ها}
+  \label{fig:dd-micro-cents}
+\end{subfigure}
+\caption{ممیزی اسپایک‌های نقطه‌ای مبلغ، دم بالا و اثر حذف آن‌ها بر توزیع سنت‌ها.}
+\label{fig:dd-combined}
+\end{figure}
+
+\paragraph{اسپایک \en{999.99}، دم بالا ($\ge 500$) و مبالغ پرتکرار.}
+\begin{itemize}
+  \item \textbf{انحصار اسپایک‌های معنادار (جدول~\ref{tab:dd-top-amounts} و شکل~\ref{fig:dd-spikes-tail}):} پس از تصحیح بنفرونی ($\alpha=0.01$) روی \en{4435} مبلغ، فقط \en{0.99} (\en{31/5000}، انتظار \en{0.5165}، \en{Lift=60.01}) و \en{999.99} (\en{15/5000}، انتظار \en{0.000015}، \en{Lift=981057}) معنادارند؛ سایر \en{28} مبلغ برتر (\en{2} مورد با تکرار \en{4} و \en{26} مورد با تکرار \en{3}) همگی نامعنادارند ($p_{\mathrm{Bonf}}\ge 0.5396$).
+  \item \textbf{ساختار دم بالا ($\ge 500$):} از \en{39/5000} تراکنش $\ge 500$ (\en{0.78\%})، دقیقاً \en{15} مورد برابر \en{999.99} و \en{24} مورد در بازه $[500, 900)$ قرار دارند (انتظار $\mathrm{Exp}(96.10)$ برای \en{4954} ردیف: \en{27.25}؛ بازه $[900, 999)$ دقیقاً \en{0/5000}). این \en{24} ردیف (\en{9} مورد $\ge 600$ و \en{3} مورد $\ge 700$) با دم طبیعی توزیع سازگارند.
+  \item \textbf{پروفایل متمایز \en{999.99}:} تمام \en{15/15} ردیف متعلق به کاربران یکتا، دستگاه‌های یکتا و دارای \textbf{کاربر تکراری} (\en{15/15}؛ \en{100.0\%}) در برابر \en{12/24} (\en{50.0\%}) در سایر مبالغ $\ge 500$ هستند؛ در مقابل، تکرار دستگاه فقط \en{6/15} (\en{40.0\%}) در برابر \en{14/24} (\en{58.3\%}) است. توزیع دسته نیز فاقد \code{groceries} است: \code{digital\_goods} (\en{7/15})، \code{electronics} (\en{4/15})، \code{jewelry} (\en{4/15}) و \code{groceries} (\en{0/15} در برابر \en{7/24}؛ فیشر $p=0.0225$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{مبالغ پرتکرار برتر (\code{top\_repeated\_amounts.csv}؛ مقایسه با $\mathrm{Exp}(95.80)$، \en{N=5000})}
+\label{tab:dd-top-amounts}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\scriptsize
+\begin{tabularx}{\textwidth}{c c c c c c c >{\centering\arraybackslash}X}
+\toprule
+\textbf{مبلغ} & \textbf{کسر (\en{n/N})} & \textbf{سهم \en{(\%)}} & \textbf{انتظار} & \textbf{\en{Lift}} & \textbf{$p$ خام} & \textbf{$p_{\mathrm{Bonf}}$} & \textbf{وضعیت} \\
+\midrule
+\rowcolor{rowtint}\en{0.99} & \en{31/5000} & \en{0.62} & \en{0.5165} & \en{60.01} & \en{<0.0001} & \en{<0.0001} & \textbf{\textcolor{danger}{معنادار}} \\
+\rowcolor{rowtint}\en{999.99} & \en{15/5000} & \en{0.30} & \en{0.000015} & \en{981057} & \en{<0.0001} & \en{<0.0001} & \textbf{\textcolor{danger}{معنادار}} \\
+\en{72.80} & \en{4/5000} & \en{0.08} & \en{0.2441} & \en{16.39} & \en{0.0001} & \en{0.5396} & ردشده \\
+\en{13.48} & \en{4/5000} & \en{0.08} & \en{0.4534} & \en{8.82} & \en{0.0012} & \en{1.0000} & ردشده \\
+\en{95.24} & \en{3/5000} & \en{0.06} & \en{0.1931} & \en{15.53} & \en{0.0010} & \en{1.0000} & ردشده \\
+\bottomrule
+\multicolumn{8}{r}{\tiny یادداشت: \en{25} ردیف بعدی در فایل (همگی با تکرار \en{3}) دارای $p_{\mathrm{FDR}}\ge 0.1991$ و $p_{\mathrm{Bonf}}=1.0000$ هستند.}
+\end{tabularx}
+\endgroup
+\end{table}
+
+\paragraph{مبالغ خرد ($<1$)، تجزیه سنت‌ها و آزمون تست کارت.}
+\begin{itemize}
+  \item \textbf{تمرکز در \en{0.99}:} از \en{79/5000} تراکنش کمتر از \en{1} (\en{1.58\%}، \en{64} کاربر یکتا و \en{79} دستگاه یکتا)، دقیقاً \en{31/79} (\en{39.24\%}) برابر \en{0.99} هستند؛ \en{48} ردیف باقی‌مانده کاملاً با انتظار نمایی (\en{51.28} از \en{4954}) سازگارند. تفاوت $79-64=15$ دقیقاً متناظر با \en{15} زوج تکراری \en{0.99} است.
+  \item \textbf{تجزیه سنت‌ها و رقم اول (جدول~\ref{tab:dd-cents} و شکل~\ref{fig:dd-micro-cents}):} حذف \en{46} ردیف \en{999.99} و \en{0.99}، جهش پایان \code{.99} را از \en{82/5000} ($p=0.000025$) به \en{36/4954} ($p=0.0535$) و رقم اول \en{9} را از \en{289} به \en{243} (انتظار \en{245.7}؛ $p=0.2314$) کاهش می‌دهد؛ بنابراین کل سیگنال \code{H5\_07} و \code{H5\_01} حاصل همین دو اسپایک است.
+  \item \textbf{تست کارت بدون مخدوش‌گر (جدول~\ref{tab:dd-cardtest}):} از \en{128} ترکیب آستانه ثابت در \code{card\_testing\_fixed\_thresholds.csv}، \en{4} مورد $p$ خام کمتر از \en{0.05} و \textbf{\en{0/128}} مورد پس از \en{FDR} معنادار شدند. قوی‌ترین ترکیب خام، کاربر با مبلغ $<1$ و پیگیری $\ge 500$ ظرف \en{24} ساعت است (\en{2/33} در برابر \en{1/1158}؛ \en{Lift=70.18}، $p=0.0022$، $p_{\mathrm{FDR}}=0.2811$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{تجزیه پایان سنت‌ها و رقم اول \en{9} پیش و پس از حذف اسپایک‌های بنفرونی}
+\label{tab:dd-cents}
+\begingroup
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{r c c c c c c}
+\toprule
+\textbf{زیرمجموعه داده} & \textbf{\en{N}} & \textbf{پایان \code{.99} (\en{Lift}، $p$)} & \textbf{پایان \code{.00} (\en{Lift}، $p$)} & \textbf{پایان \code{.01} (\en{Lift}، $p$)} & \textbf{$p$ یکنواختی} & \textbf{رقم اول \en{9} (مشاهده/انتظار)} \\
+\midrule
+کل ردیف‌ها & \en{5000} & \en{82 (1.64, 0.000025)} & \en{65 (1.30, 0.0388)} & \en{45 (0.90, 0.5225)} & \en{0.2589} & \en{289/248.0 ($p=0.0253$)} \\
+بدون \en{999.99} & \en{4985} & \en{67 (1.34, 0.0185)} & \en{65 (1.30, 0.0385)} & \en{45 (0.90, 0.5685)} & \en{0.6450} & \en{274/247.3 ($p=0.0974$)} \\
+بدون \en{999.99} و \en{0.99} & \en{4954} & \en{36 (0.73, 0.0535)} & \en{65 (1.31, 0.0319)} & \en{45 (0.91, 0.5678)} & \en{0.6902} & \en{243/245.7 ($p=0.2314$)} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\en{4} ترکیب برتر (کمترین $p$ خام) از \en{128} آزمون تست کارت (\code{card\_testing\_fixed\_thresholds.csv})}
+\label{tab:dd-cardtest}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{c c c c c c c c c}
+\toprule
+\textbf{موجودیت} & \textbf{شرط اولیه} & \textbf{تراکنش بعدی} & \textbf{پنجره} & \textbf{گروه هدف} & \textbf{گروه کنترل} & \textbf{\en{Lift}} & \textbf{$p$ خام} & \textbf{$p_{\mathrm{FDR}}$} \\
+\midrule
+کاربر & $<1$ & $\ge 500$ & \en{24h} & \en{2/33 (6.06\%)} & \en{1/1158 (0.09\%)} & \en{70.18} & \en{0.0022} & \en{0.2811} \\
+کاربر & $<5$ & $\ge 500$ & \en{24h} & \en{2/70 (2.86\%)} & \en{1/1121 (0.09\%)} & \en{32.03} & \en{0.0098} & \en{0.6294} \\
+کاربر & $<1$ & $\ge 500$ & \en{6h} & \en{1/33 (3.03\%)} & \en{0/1158 (0.00\%)} & — & \en{0.0277} & \en{1.0000} \\
+کاربر & $<10$ & $\ge 500$ & \en{24h} & \en{2/127 (1.57\%)} & \en{1/1064 (0.09\%)} & \en{16.76} & \en{0.0315} & \en{1.0000} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\paragraph{تکرار \code{ip\_address}، زوج کاربر-مبلغ-دسته و جفت‌های سریع ($\le 30$ دقیقه).}
+\begin{itemize}
+  \item \textbf{تکرار \code{ip\_address} (\en{1} گروه / \en{2} ردیف):} تنها نشانی تکراری \code{137.11.229.1} است: \code{TX10962} (\code{USER4572}، \code{DEV6030}، \en{14.32}، \en{AU}) و \code{TX13517} (\code{USER2700}، \code{DEV4362}، \en{300.79}، \en{US}) با فاصله \en{108.38} ساعت (\en{4.52} روز)؛ بدون اشتراک کاربر، دستگاه یا ارتباط با اسپایک‌ها.
+  \item \textbf{تکرار دقیق کاربر-مبلغ و کاربر-مبلغ-دسته:} در کل دیتاست، \en{15} گروه (\en{30/5000} ردیف) تکرار دقیق \code{(user\_id, amount)} و \en{0} گروه تکرار \code{(device\_id, amount)} وجود دارد که \textbf{هر \en{30/30} ردیف برابر \en{0.99}} هستند. از این میان، \en{5} گروه (\en{10} ردیف) تکرار دقیق \code{(user\_id, amount, merchant\_category)} دارند (\code{USER3555}، \code{USER7748}، \code{USER8002}، \code{USER8186}، \code{USER8531} با فاصله زمانی \en{3.35} تا \en{149.92} ساعت) و \textbf{هر \en{5/5} کاربر در فهرست \en{15}تایی اسپایک \en{999.99} نیز حضور دارند}.
+  \item \textbf{جفت‌های متوالی سریع ($\le 30$ دقیقه؛ جدول~\ref{tab:dd-fast-pairs}):} مجموعاً \en{18} جفت (\en{9} کاربر و \en{9} دستگاه) با فاصله \en{180.00} تا \en{1740.00} ثانیه وجود دارد که \en{12/18} (\en{66.67\%}) دارای تغییر کشورند. \en{3/18} جفت $\le 600$ ثانیه و \en{5/18} جفت $\le 605$ ثانیه (به‌دلیل انحراف \en{0.01} ثانیه‌ای میکروثانیه در \code{USER3504} و \code{USER8891}) هستند؛ \textbf{\en{0/18}} جفت شامل مبالغ \en{0.99} یا \en{999.99} نیستند.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{\en{5} جفت متوالی سریع‌تر ($\le 605$ ثانیه) از \en{18} جفت فایل \code{fast\_consecutive\_pairs\_le\_30min.csv}}
+\label{tab:dd-fast-pairs}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\begin{tabular}{c c c c c c}
+\toprule
+\textbf{موجودیت} & \textbf{فاصله (ثانیه)} & \textbf{جفت شناسه} & \textbf{مبالغ} & \textbf{مسیر کشور} & \textbf{دسته‌ها} \\
+\midrule
+\code{DEV8190} & \en{180.00} & \en{\texttt{TX12349} $\to$ \texttt{TX12545}} & \en{95.54 $\to$ 72.80} & \en{US $\to$ DE} & \en{\texttt{electronics} $\to$ \texttt{electronics}} \\
+\code{DEV1220} & \en{360.00} & \en{\texttt{TX11451} $\to$ \texttt{TX12941}} & \en{54.13 $\to$ 181.36} & \en{CA $\to$ US} & \en{\texttt{groceries} $\to$ \texttt{digital\_goods}} \\
+\code{USER6249} & \en{420.00} & \en{\texttt{TX11791} $\to$ \texttt{TX10170}} & \en{6.71 $\to$ 97.11} & \en{AU $\to$ CA} & \en{\texttt{digital\_goods} $\to$ \texttt{jewelry}} \\
+\code{USER3504} & \en{600.01} & \en{\texttt{TX10443} $\to$ \texttt{TX14159}} & \en{76.65 $\to$ 44.00} & \en{JP $\to$ US} & \en{\texttt{groceries} $\to$ \texttt{groceries}} \\
+\code{USER8891} & \en{600.01} & \en{\texttt{TX10583} $\to$ \texttt{TX14553}} & \en{239.50 $\to$ 107.13} & \en{US $\to$ CA} & \en{\texttt{electronics} $\to$ \texttt{jewelry}} \\
+\bottomrule
+\multicolumn{6}{r}{\tiny یادداشت: هر \en{5/5} جفت دارای تغییر کشورند؛ در \en{13} جفت دیگر (\en{660} تا \en{1740} ثانیه)، \en{7/13} تغییر کشور رخ داده است.}
+\end{tabular}
+\end{adjustbox}
+\endgroup
+\end{table}
+
+\paragraph{جمع‌بندی شواهد (تقلب تزریقی در برابر آرتیفکت یا سانسور).}
+\begin{itemize}
+  \item \textbf{شواهد موافق ناهنجاری هدفمند (تزریقی):} فرضیه «سانسور راست توزیع در \en{999.99}» رد می‌شود، زیرا انتظار تعداد کل مبالغ $\ge 999.99$ تحت $\mathrm{Exp}(95.80)$ تنها \en{0.15} (در برابر \en{15} مشاهده‌شده) است و بازه $[900, 999)$ خالی است. افزون بر این، انحصار \en{30/30} تکرار کاربر-مبلغ روی \en{0.99}، نبود کامل \code{groceries} در \en{999.99} (\en{0/15} در برابر \en{7/24})، حضور \en{15/15} کاربر \en{999.99} در میان کاربران تکراری و هم‌پوشانی \en{5/5} کاربران \code{duplicate\_user\_amount\_category} با \en{999.99} الگوی ساختاری دو تا سه تراکنشی (تست کارت + برداشت سقف) را تأیید می‌کند.
+  \item \textbf{شواهد مخالف و محدودیت‌های تولید داده:} زمان‌برچسب‌های این الگوها کاملاً علّی نیستند؛ برای نمونه در \code{USER8002} تراکنش \en{999.99} (\code{2025-08-05}) \emph{پیش از} هر دو \en{0.99} (\code{08-08} و \code{08-10}) ثبت شده و در \code{USER3555} و \code{USER7748} میان دو \en{0.99} قرار گرفته است (دلیل رد شدن تست کارت ترتیبی در \en{FDR}). همچنین هر سه تراکنش با دستگاه‌های کاملاً مجزا (\en{15/15} و \en{79/79}) ثبت شده و در جفت‌های سریع $\le 30$ دقیقه دیده نمی‌شوند؛ بنابراین بدون برچسب واقعی، این \en{46} ردیف صرفاً بالاترین اولویت ارجاع به بررسی هستند و احتمال قیمت‌گذاری واقعی (مثل \en{0.99}) یا مصنوع سناریوسازی به‌طور کامل حذف نمی‌شود.
+\end{itemize}
