@@ -94,3 +94,8 @@ _minted*/
 report/build/*
 !report/build/.gitkeep
 !report/build/*.pdf
+
+# Track supplied generator binaries
+!bin/
+!bin/fraud_generator.exe
+!bin/fraud_generator.out
