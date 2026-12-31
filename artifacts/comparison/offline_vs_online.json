@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-12-30T15:39:31.157416+00:00",
+    "generated_at_utc": "2026-12-31T07:07:11.723544+00:00",
     "script": "scripts/05_compare_offline_online.py",
     "input_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\data\\raw\\Snapp_Fraud_Risk_team_Task.csv",
     "input_sha256": "36fd9b74206210ab74cefb71a762d5e16a9e7754428b092cc920e71180bbb530",
     "offline_decisions_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\offline\\decisions_offline.csv",
     "offline_audit_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\offline\\scored_transactions.csv",
-    "final_decisions_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\decisions.csv",
+    "final_decisions_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\decisions\\decisions.csv",
     "config_file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\configs\\config.yaml",
     "python_version": "3.12.16"
   },
@@ -43,8 +43,8 @@
     "discrepancies_sample_rows_saved": 0,
     "online_run_summary": {
       "malformed_rows": 0,
-      "processing_elapsed_seconds": 0.109182,
-      "throughput_tps": 45795.094,
+      "processing_elapsed_seconds": 0.110615,
+      "throughput_tps": 45201.908,
       "out_of_order_events": 0,
       "evictions_ttl_total": 0,
       "evictions_lru_total": 0,
@@ -96,8 +96,8 @@
     "discrepancies_sample_rows_saved": 200,
     "online_run_summary": {
       "malformed_rows": 0,
-      "processing_elapsed_seconds": 0.137215,
-      "throughput_tps": 36439.165,
+      "processing_elapsed_seconds": 0.141344,
+      "throughput_tps": 35374.789,
       "out_of_order_events": 0,
       "evictions_ttl_total": 0,
       "evictions_lru_total": 0,
@@ -201,7 +201,7 @@
     "copied_to_final": true,
     "sha256_matches_source": true,
     "final_decisions": {
-      "file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\decisions.csv",
+      "file": "C:\\Users\\ASUS\\Desktop\\snapp-fraud-risk\\artifacts\\decisions\\decisions.csv",
       "passed": true,
       "checks": [
         {

@@ -8,8 +8,9 @@ This script performs two verification tasks:
    Optionally (enabled by default when ``--profile baseline``) also runs the
    ``adaptive`` profile as a secondary diagnostic to document drift-signal
    behavior on the offline dataset.
-2. Strictly validates the offline decisions file and copies it to ``decisions.csv``
-   at the repository root (only when all strict checks pass), re-validates the
+2. Strictly validates the offline decisions file and copies it to
+   ``artifacts/decisions/decisions.csv`` (configurable via ``paths.decisions_dir``
+   or ``--final-decisions``, only when all strict checks pass), re-validates the
    copied file, verifies SHA-256 integrity, and prints a clear PASS/FAIL report.
 """
 
@@ -788,8 +789,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--final-decisions",
         type=str,
-        default="decisions.csv",
-        help="Destination path for final validated decisions CSV (default: decisions.csv).",
+        default=None,
+        help=(
+            "Destination path for final validated decisions CSV "
+            "(default: <paths.decisions_dir>/decisions.csv)."
+        ),
     )
     parser.add_argument(
         "--profile",
@@ -851,7 +855,11 @@ def main(argv: list[str] | None = None) -> int:
         args.offline_audit if args.offline_audit is not None else cfg.paths.batch_audit_file
     )
     out_dir = ensure_dir(resolve_path(args.output_dir))
-    final_dec_path = resolve_path(args.final_decisions)
+    final_dec_path = resolve_path(
+        args.final_decisions
+        if args.final_decisions is not None
+        else Path(cfg.paths.decisions_dir) / "decisions.csv"
+    )
 
     loaded = load_transactions_csv(in_path, expected_columns=cfg.schema_cfg.expected_columns)
     if loaded.missing_columns:
@@ -942,7 +950,7 @@ def main(argv: list[str] | None = None) -> int:
         save_csv(ad_disc_df, out_dir / "discrepancies_adaptive_sample.csv", index=False)
         _print_comparison_summary(adaptive_diag)
 
-    # 2. Copy to root decisions.csv (unless --no-copy) and strictly validate destination.
+    # 2. Copy to final decisions.csv (unless --no-copy) and strictly validate destination.
     copied = False
     sha_match: bool | None = None
     if not args.no_copy:
@@ -962,7 +970,7 @@ def main(argv: list[str] | None = None) -> int:
     final_validation: dict[str, Any] | None = None
     if final_dec_path.is_file():
         final_validation = validate_decisions_file(final_dec_path, expected_ids, expected_n)
-        _print_validation_report("Final Root decisions.csv", final_validation)
+        _print_validation_report("Final decisions.csv", final_validation)
         if copied and sha_match is False:
             final_validation["passed"] = False
             final_validation["checks"].append(
